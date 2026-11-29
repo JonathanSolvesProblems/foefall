@@ -1,5 +1,5 @@
-// Render r/Foefall's community icon (512 x 512, safe inside Reddit's circle crop) and banner (1920 x 384, the key
-// art kept in the middle 80% so the phone app's crop still shows it), from the game's own icons. Drawn in code.
+// Render r/Foefall's community icon (512 x 512, safe inside Reddit's circle crop) and banner (1920 x 576, the 10:3 the
+// Reddit app asks for, with the key art in the middle 80% so any crop still shows it), from the game's own icons.
 // Usage: npx tsx tools/make-community-art.ts   (writes tools/shots/community/)
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -67,11 +67,12 @@ const moonR = 112;
 const groupW = moonR * 2 + 90 + rowW;
 const x0 = (1920 - groupW) / 2;
 const rowX = x0 + moonR * 2 + 90;
-const rowY = (384 - T) / 2;
-const bannerSvg = `<svg width="1920" height="384" viewBox="0 0 1920 384" xmlns="http://www.w3.org/2000/svg"><defs>${defs}
+const BH = 576; // banner height (10:3)
+const rowY = (BH - T) / 2;
+const bannerSvg = `<svg width="1920" height="${BH}" viewBox="0 0 1920 ${BH}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}
     <radialGradient id="bbg" cx="35%" cy="0%" r="85%"><stop offset="0%" stop-color="#3a2850"/><stop offset="70%" stop-color="#140e19"/></radialGradient></defs>
-  <rect width="1920" height="384" fill="url(#bbg)"/>
-  ${moon(x0 + moonR, 192, moonR)}
+  <rect width="1920" height="${BH}" fill="url(#bbg)"/>
+  ${moon(x0 + moonR, BH / 2, moonR)}
   ${row
     .map((c, i) => {
       const x = rowX + i * (T + G);
@@ -93,7 +94,7 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 for (const [name, svg, w, h] of [
   ['community-icon.png', iconSvg, 512, 512],
-  ['community-banner.png', bannerSvg, 1920, 384],
+  ['community-banner.png', bannerSvg, 1920, BH],
 ] as const) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.setContent(`<!doctype html><html><body style="margin:0;background:#110c14">${svg}</body></html>`);

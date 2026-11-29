@@ -308,7 +308,7 @@ export function ResultSheet(p: ResultProps) {
           )}
           {me && me.tries > 0 && (
             <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>
-              Tries today: {me.tries}
+              Tries so far: {me.tries}
             </p>
           )}
         </div>
@@ -345,7 +345,8 @@ export function ResultSheet(p: ResultProps) {
           <div className="stat-row">
             <div className="stat">
               <b>{me.tries || 1}</b>
-              <span>tries today</span>
+              {/* Counted per trial, so a past trial's count is not "today". */}
+              <span>{(me.tries || 1) === 1 ? 'try' : 'tries'}</span>
             </div>
             <div className="stat">
               <b>

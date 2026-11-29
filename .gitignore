@@ -7,3 +7,5 @@ tools/shots/
 *.log
 PHASE0.md
 .tsbuild/
+broll/
+*.edit-plan.json
