@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import type { TriggerResponse, UiResponse } from '@devvit/web/shared';
-import { context, redis } from '@devvit/web/server';
+import { context, reddit, redis } from '@devvit/web/server';
 import { communityStats, forgetForge } from '../../shared/game';
 import { kv, season, today } from '../core/context';
 import { forgetChalkThread } from '../core/chalkthread';
 import { forgetForgePost, postCommunityPick } from '../core/picks';
-import { postDay } from '../core/post';
+import { pinDay, postDay } from '../core/post';
 import { selfTest } from '../core/selftest';
 
 export const internal = new Hono();
@@ -43,13 +43,16 @@ internal.post('/triggers/on-app-install', async (c) => {
 internal.post('/triggers/on-app-upgrade', async (c) => {
   try {
     await postDay();
+    // A day posted before pinning existed (or pinned by hand and later unpinned) gets pinned on the next upload.
+    await pinDay();
   } catch (e) {
     console.error('upgrade post failed', e);
   }
   // Every install and upgrade logs the community's numbers (counts only), so the write-up's figures come from the
   // game's own records on the demo subreddit, read with `devvit logs`.
   try {
-    console.log(`[stats] r/${context.subredditName} ${(await communityStats(kv, season, 1, today())).line}`);
+    const members = await reddit.getCurrentSubreddit().then((s) => s.numberOfSubscribers).catch(() => -1);
+    console.log(`[stats] r/${context.subredditName} (${members} members) ${(await communityStats(kv, season, 1, today())).line}`);
   } catch (e) {
     console.error('[stats] failed', e);
   }

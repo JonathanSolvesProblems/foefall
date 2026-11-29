@@ -90,6 +90,9 @@ export async function selfTest(): Promise<string> {
       if (!flaired) problems.push('post flair could not be set');
       else if (got !== want) problems.push(`post flair reads "${got}", expected "${want}"`);
       post = `post ${p.id} "${p.title}" flaired "${got}"`;
+      // Today's trial is pinned to the top of the subreddit (the upgrade trigger pins it just before this runs).
+      if (!p.stickied) problems.push(`today’s post ${p.id} is not pinned`);
+      else post += ', pinned';
       // The stickied comment chalk marks reply to: made if missing, then read back from Reddit.
       const thread = await chalkThread(postId);
       if (!thread) problems.push('today’s post has no chalk thread');

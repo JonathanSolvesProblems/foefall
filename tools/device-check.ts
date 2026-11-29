@@ -161,8 +161,8 @@ async function run(tag: string, viewport: { width: number; height: number }, dpr
   if (!(await chalkBtn.count()) || !(await chalkBtn.isDisabled())) findings.push(`${tag}: the chalk mark button did not change to a disabled "Chalk mark left"`);
   const again = await page.evaluate(async () => (await fetch(`/api/chalk${location.search}`, { method: 'POST' })).status);
   if (again !== 409) findings.push(`${tag}: a second chalk mark for the same ways was not refused (status ${again})`);
-  // Join is off until judging (the demo subreddit must stay under 200 members).
-  if (await page.getByRole('button', { name: /^Join r\// }).count()) findings.push(`${tag}: the Join button is back before judging`);
+  // The win card ends with a subscription prompt (the brief's re-engagement loop), for a signed-in player.
+  if (!(await page.getByRole('button', { name: /^Join r\// }).count())) findings.push(`${tag}: no Join button on the win card`);
   if (!(await page.locator('.next-trial').textContent())?.match(/next trial goes up in \d/)) findings.push(`${tag}: no time for the next trial on the win sheet`);
 
   // Help sheet opens over the game and closes.

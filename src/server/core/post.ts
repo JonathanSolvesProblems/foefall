@@ -66,5 +66,29 @@ export async function postDay(day: number = today(), force = false): Promise<{ i
   await redis.hSet(claimKey, { [String(day)]: post.id });
   await flairPost(post.id, dayFlair(day));
   await chalkThread(post.id); // the stickied comment chalk marks reply to
+  if (!force) await pinDay(day);
   return { id: post.id, created: true };
+}
+
+/**
+ * Pin a day's trial to the top of the subreddit and unpin the day before, so anyone opening the subreddit (a judge with
+ * the demo link, a player from a crosspost) sees today's trial first. Idempotent; best effort, since a trial that is not
+ * pinned still plays.
+ */
+export async function pinDay(day: number = today()): Promise<boolean> {
+  try {
+    const id = await redis.hGet('fw:dayposts', String(day));
+    if (!id || isPending(id)) return false;
+    const prev = await redis.hGet('fw:dayposts', String(day - 1));
+    if (prev && !isPending(prev)) {
+      const p = await reddit.getPostById(prev as `t3_${string}`);
+      if (p.stickied) await p.unsticky();
+    }
+    const post = await reddit.getPostById(id as `t3_${string}`);
+    if (!post.stickied) await post.sticky(1);
+    return true;
+  } catch (e) {
+    console.warn('pin failed', e);
+    return false;
+  }
 }
