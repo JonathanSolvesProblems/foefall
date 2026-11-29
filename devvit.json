@@ -43,6 +43,13 @@
         "endpoint": "/internal/menu/post-today"
       },
       {
+        "label": "Foefall: community stats",
+        "description": "Plays, clears, ways found and chalk marks so far",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/stats"
+      },
+      {
         "label": "Foefall: post a community pick now",
         "description": "Posts this week's best-liked player-built trial without waiting for Sunday",
         "location": "subreddit",

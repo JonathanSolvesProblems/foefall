@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { TriggerResponse, UiResponse } from '@devvit/web/shared';
 import { context, redis } from '@devvit/web/server';
-import { forgetForge } from '../../shared/game';
-import { kv, today } from '../core/context';
+import { communityStats, forgetForge } from '../../shared/game';
+import { kv, season, today } from '../core/context';
 import { forgetChalkThread } from '../core/chalkthread';
 import { forgetForgePost, postCommunityPick } from '../core/picks';
 import { postDay } from '../core/post';
@@ -45,6 +45,13 @@ internal.post('/triggers/on-app-upgrade', async (c) => {
     await postDay();
   } catch (e) {
     console.error('upgrade post failed', e);
+  }
+  // Every install and upgrade logs the community's numbers (counts only), so the write-up's figures come from the
+  // game's own records on the demo subreddit, read with `devvit logs`.
+  try {
+    console.log(`[stats] r/${context.subredditName} ${(await communityStats(kv, season, 1, today())).line}`);
+  } catch (e) {
+    console.error('[stats] failed', e);
   }
   // Test subreddits only: prove the game works end to end on Reddit's own Redis after every upload.
   if (context.subredditName.toLowerCase().endsWith('_dev')) {
@@ -90,6 +97,22 @@ internal.post('/menu/post-today', async (c) => {
   } catch (e) {
     console.error('menu post failed', e);
     return c.json<UiResponse>({ showToast: 'Could not post today’s trial.' }, 400);
+  }
+});
+
+/** For mods: the community's numbers so far, as a toast and in the log. */
+internal.post('/menu/stats', async (c) => {
+  try {
+    const s = await communityStats(kv, season, 1, today());
+    const total = (k: 'players' | 'solvers' | 'waysFound' | 'waysTotal' | 'chalks') => s.days.reduce((a, d) => a + d[k], 0);
+    console.log(`[stats] r/${context.subredditName} ${s.line}`);
+    return c.json<UiResponse>(
+      { showToast: `${total('players')} plays, ${total('solvers')} clears, ${total('waysFound')}/${total('waysTotal')} ways found, ${total('chalks')} chalk marks, ${s.built} player trials` },
+      200
+    );
+  } catch (e) {
+    console.error('[stats] failed', e);
+    return c.json<UiResponse>({ showToast: 'Could not read the stats.' }, 400);
   }
 });
 

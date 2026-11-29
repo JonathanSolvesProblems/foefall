@@ -113,6 +113,7 @@ export async function claimChalk(kv: KV, day: number, userId: string, postId: st
   if (won) {
     await kv.hSet(du, { [`chalked:${postId}`]: String(ways) });
     await kv.expire(du, RETENTION_SECONDS);
+    await kv.hIncrBy(K.stats(day), 'chalks', 1);
   }
   return won;
 }
@@ -121,6 +122,34 @@ export async function releaseChalk(kv: KV, day: number, userId: string, postId: 
   const du = K.dayUser(day, userId);
   await kv.hDel(du, [`chalk:${postId}:${ways}`]);
   await kv.hSet(du, { [`chalked:${postId}`]: String(before) });
+  await kv.hIncrBy(K.stats(day), 'chalks', -1);
+}
+
+/**
+ * The community's numbers, counted from the game's own records: per day, the players who tried, those who cleared,
+ * the ways found against the ways there are, and the chalk marks left; plus how many trials redditors have built.
+ * Counts only, no names. Records expire 30 days after each trial began, so old days read as zero.
+ */
+export async function communityStats(kv: KV, season: readonly SeasonDay[], fromDay: number, toDay: number) {
+  const days: { day: number; players: number; solvers: number; waysFound: number; waysTotal: number; chalks: number }[] = [];
+  for (let day = fromDay; day <= toDay; day++) {
+    const [st, ways] = await Promise.all([kv.hGetAll(K.stats(day)), kv.hGetAll(K.ways(day))]);
+    days.push({
+      day,
+      players: num(st.players),
+      solvers: num(st.solvers),
+      waysFound: Object.keys(ways).length,
+      waysTotal: trialFor(season, day).wayKeys.length,
+      chalks: num(st.chalks),
+    });
+  }
+  const sum = (k: 'players' | 'solvers' | 'waysFound' | 'waysTotal' | 'chalks') => days.reduce((a, d) => a + d[k], 0);
+  const built = num(await kv.get(FK.seq));
+  const line =
+    `days ${fromDay}-${toDay}: ${sum('players')} plays, ${sum('solvers')} clears, ${sum('waysFound')} of ${sum('waysTotal')} ways found, ` +
+    `${sum('chalks')} chalk marks, ${built} player-built trials. Per day (tried/cleared/ways): ` +
+    days.map((d) => `#${d.day} ${d.players}/${d.solvers}/${d.waysFound}of${d.waysTotal}`).join(' ');
+  return { days, built, line };
 }
 
 async function loadCommunity(kv: KV, s: SeasonDay, myWays: string[]): Promise<Community> {

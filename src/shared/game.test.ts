@@ -4,6 +4,7 @@ import { dateOfDay, dayNumber, EPOCH_UTC } from './engine/generator';
 import { solve } from './engine/solver';
 import {
   claimChalk,
+  communityStats,
   forgetForge,
   loadForge,
   loadInit,
@@ -234,5 +235,21 @@ describe('chalk marks', () => {
     const again = await recordAttempt(kv, season, { ...base, actions: ways[0]!.line });
     if (again.type !== 'attempt') throw new Error('expected attempt');
     expect(again.me.chalked).toBe(1);
+  });
+});
+
+describe('community stats', () => {
+  it('count plays, clears, ways found and chalk marks per day, with no names', async () => {
+    const kv = memoryKV();
+    const { ways } = await winningLine(4);
+    const at = { day: 4, today: 4, nowMs: dayStart(4) + 60_000 };
+    await recordAttempt(kv, season, { ...at, who: who('one'), actions: ways[0]!.line });
+    await recordAttempt(kv, season, { ...at, who: who('two'), actions: [] });
+    await claimChalk(kv, 4, 't2_one', 't3_four', 1);
+    const s = await communityStats(kv, season, 3, 4);
+    expect(s.days[1]).toMatchObject({ day: 4, players: 2, solvers: 1, waysFound: 1, chalks: 1 });
+    expect(s.days[0]).toMatchObject({ day: 3, players: 0, solvers: 0 });
+    expect(s.line).toContain('2 plays, 1 clears');
+    expect(s.line).not.toContain('one');
   });
 });

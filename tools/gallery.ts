@@ -90,6 +90,14 @@ const SLIDES: Slide[] = [
     images: [{ file: `${PHONE}/shot-f10-nations.png`, badge: 'r/Foefall, Reddit app', crop: APP }],
   },
   {
+    name: 'nudge',
+    headline: 'Stuck? One first step',
+    sub: 'After three failed tries, the game marks one hero’s opening move from a way you have not found yet, and says it in words.',
+    caption: 'After three misses, a nudge marks one hero’s first move toward a way you have not found yet. The solver works it out in the browser.',
+    kind: 'phone',
+    images: [{ file: 'tools/shots/device/s24-3b-nudge.png', badge: 'Local preview, today’s trial' }],
+  },
+  {
     name: 'builder',
     headline: 'Build one for the subreddit',
     sub: 'The solver refuses a trial that wins by itself or cannot be won, and the maker has to clear it before it posts.',
@@ -119,7 +127,8 @@ function weekLabel(day: number): string {
 
 // --- Checks before anything renders ------------------------------------------------------------------------------
 for (const s of SLIDES) if (s.caption.length > 140) throw new Error(`${s.name}: caption is ${s.caption.length} characters, limit is 140`);
-if (SLIDES.length > 8) throw new Error('eight is the ceiling; a gallery is a story, not an archive');
+// Devpost takes up to 15. The card asks for at least as many composed slides as the strongest competitor (Kiln Wheel: 9).
+if (SLIDES.length > 15) throw new Error('Devpost takes at most 15 gallery images');
 
 // --- Captures from the local preview ----------------------------------------------------------------------------
 async function tapTile(page: Page, w: number, x: number, y: number) {
