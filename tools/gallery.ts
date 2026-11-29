@@ -41,9 +41,10 @@ const SLIDES: Slide[] = [
     name: 'feed',
     headline: 'Every monster shows where it will strike',
     sub: 'Make them strike each other. A new Foefall trial goes up in the subreddit every day, and plays inside the post.',
-    caption: "Foefall in the Reddit app: today's trial drawn in the post, with its moon and how many of its ways the subreddit has found.",
+    caption: "Today's trial pinned at the top of r/Foefall in the Reddit app: 6 of the 7 who tried cleared it, and they found all 5 of its ways.",
     kind: 'phone',
-    images: [{ file: `${PHONE}/shot-f01-card.png`, badge: 'r/Foefall, Reddit app', crop: APP }],
+    // Trial #15 on 29 November, the day of the r/IntoTheBreach post: real players, pinned by the app.
+    images: [{ file: `${PHONE}/shot-f12-pinned.png`, badge: 'r/Foefall, Reddit app', crop: { top: 380, bottom: 125 } }],
   },
   {
     name: 'port',
@@ -88,6 +89,14 @@ const SLIDES: Slide[] = [
     caption: 'After a clear on r/Foefall: the hunt with each way’s first finder, Orvandel’s four nations, the trial builder and today’s first clears.',
     kind: 'phone',
     images: [{ file: `${PHONE}/shot-f10-nations.png`, badge: 'r/Foefall, Reddit app', crop: APP }],
+  },
+  {
+    name: 'chalk',
+    headline: 'One tap leaves a chalk mark',
+    sub: 'Your result posts as you, under the day’s one pinned comment, with your nation and streak as flair. The way itself stays secret.',
+    caption: 'A chalk mark in the day’s thread: posted as the player, with nation and streak flair, the try count and ways found, and no spoiler.',
+    kind: 'phone',
+    images: [{ file: `${PHONE}/shot-f11-thread.png`, badge: 'r/Foefall, Reddit app', crop: { top: 720, bottom: 280 } }],
   },
   {
     name: 'nudge',
