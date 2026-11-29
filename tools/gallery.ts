@@ -7,8 +7,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
+import { playLine as playTaps } from './play';
 import { dayNumber, TIERS } from '../src/shared/engine/generator';
-import { applyAction, initialState } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 import { WARMUP } from '../src/shared/trials/warmup';
@@ -153,17 +153,7 @@ async function captureLocal() {
   await page.waitForTimeout(300);
   // Clear today's trial: the builder opens from the win card.
   const today = trialFor(season, dayNumber(Date.now())).puzzle;
-  let st = initialState(today);
-  for (const a of solve(today).ways[0]!.line) {
-    const h = st.units.find((u) => u.id === a.hero)!;
-    const moves = a.to[0] !== h.x || a.to[1] !== h.y;
-    await tapTile(page, today.w, h.x, h.y);
-    if (moves) await tapTile(page, today.w, a.to[0], a.to[1]);
-    if (a.target) await tapTile(page, today.w, a.target[0], a.target[1]);
-    else if (moves) await tapTile(page, today.w, a.to[0], a.to[1]);
-    else await page.getByRole('button', { name: 'Wait', exact: true }).click();
-    st = applyAction(st, a)!;
-  }
+  await playTaps(page, today, solve(today).ways[0]!.line, (x, y) => tapTile(page, today.w, x, y));
   await page.getByRole('button', { name: 'Strike', exact: true }).click();
   await page.waitForSelector('.sheet h2');
   await page.waitForTimeout(400);

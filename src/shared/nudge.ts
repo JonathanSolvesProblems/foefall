@@ -30,7 +30,10 @@ export function findNudge(p: Puzzle, myWays: readonly string[]): Nudge | null {
       ? `First step: walk the ${c.name} to the gold square, then use ${c.ability} on ${whom}.`
       : `First step: walk the ${c.name} to the gold square and stay there.`
     : a.target
-      ? `First step: the ${c.name} stays put and uses ${c.ability} on ${whom}.`
+      ? t?.side === 'hero'
+        ? // Another hero is reached only after tapping your own first (see client/lib/input.ts).
+          `First step: tap the ${c.name} to stay put, then use ${c.ability} on ${whom}.`
+        : `First step: the ${c.name} stays put and uses ${c.ability} on ${whom}.`
       : `First step: the ${c.name} waits where it stands.`;
   return { hero: h.id, from: [h.x, h.y], to: a.to, target: a.target, text };
 }

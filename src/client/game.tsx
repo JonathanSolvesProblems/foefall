@@ -143,7 +143,7 @@ function Play(props: {
     if (r === 'select') sfx.select();
     else if (r === 'move') sfx.step();
     else if (r === 'act') sfx.ability();
-    else if (r === 'wait') sfx.select();
+    else if (r === 'wait' || r === 'stay') sfx.select();
     if (r === 'act' || r === 'wait') journey.progress((t.actions.length + 1) / (puzzle.heroes.length + 1), r);
   };
 
@@ -222,13 +222,16 @@ function Play(props: {
   let hint: string | null = null;
   if (planning && mode !== 'warmup' && sel && !t.committed.acted.includes(sel.id)) {
     const c = CLASSES[sel.cls];
+    const here = sel && t.pending && t.committed.units.some((u) => u.id === sel.id && u.x === t.pending![0] && u.y === t.pending![1]);
+    // Other heroes are ringed only after staying or walking (see lib/input.ts), so say how to reach them.
+    const allies = t.allyTargetsHidden ? ` To use it on another hero, tap the ${c.name} first.` : '';
     hint = t.pending
       ? t.targetTiles.length > 0
-        ? `${c.ability}: tap a ringed target, or tap the ${c.name} again to stay there.`
+        ? `${c.ability}: tap a ringed target, or tap the ${c.name} again to ${here ? 'end its turn here' : 'stay there'}.`
         : `Nothing to reach from here. Tap the ${c.name} again to stay, or pick another dot.`
       : t.targetTiles.length > 0
-        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target from here.`
-        : `${c.name}: walk to a gold dot. ${c.blurb}`;
+        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target from here.${allies}`
+        : `${c.name}: walk to a gold dot. ${t.allyTargetsHidden ? `To use ${c.ability} on another hero, tap the ${c.name} first.` : c.blurb}`;
   }
   // A nudge shows until its hero has acted; its words replace the hint unless another hero is selected.
   const nudgeLive = planning && nudge && !t.committed.acted.includes(nudge.hero) ? nudge : null;

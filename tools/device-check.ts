@@ -4,8 +4,9 @@
 // Needs `npm run local`. Usage: npx tsx tools/device-check.ts
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { playLine as playTaps } from './play';
 import { dayNumber } from '../src/shared/engine/generator';
-import { applyAction, initialState, type Action, type Puzzle } from '../src/shared/engine/rules';
+import { type Action, type Puzzle } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 import { findNudge } from '../src/shared/nudge';
@@ -60,24 +61,13 @@ async function boardTop(page: Page) {
 /** Plays a line. With `steady`, also checks after every tap that the board has not moved, since a moving board
  *  makes the next tap land on the wrong tile (it did twice on a real phone: the intro line and the hint line). */
 async function playLine(page: Page, p: Puzzle, line: Action[], steady?: { label: string; top: number }) {
-  let s = initialState(p);
-  const tap = async (x: number, y: number) => {
+  await playTaps(page, p, line, async (x: number, y: number) => {
     await tapTile(page, p, x, y);
     if (!steady) return;
     const top = await boardTop(page);
     if (Math.abs(top - steady.top) > 0.5) findings.push(`${steady.label}: the board moved ${Math.round(top - steady.top)} px after a tap`);
     steady.top = top; // report each move once
-  };
-  for (const a of line) {
-    const h = s.units.find((u) => u.id === a.hero)!;
-    const moves = a.to[0] !== h.x || a.to[1] !== h.y;
-    await tap(h.x, h.y);
-    if (moves) await tap(a.to[0], a.to[1]);
-    if (a.target) await tap(a.target[0], a.target[1]);
-    else if (moves) await tap(a.to[0], a.to[1]);
-    else await tapButton(page, 'Wait');
-    s = applyAction(s, a)!;
-  }
+  });
 }
 
 async function run(tag: string, viewport: { width: number; height: number }, dpr: number) {

@@ -5,8 +5,8 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { playLine as playTaps } from './play';
 import { dayNumber } from '../src/shared/engine/generator';
-import { applyAction, initialState } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 
@@ -126,21 +126,9 @@ await page.waitForTimeout(300);
 
 const s = trialFor(season, dayNumber(Date.now()));
 const line = solve(s.puzzle).ways[0]!.line;
-let st = initialState(s.puzzle);
-const first = line[0]!;
-const h = st.units.find((u) => u.id === first.hero)!;
-await tapTile(page, s.puzzle.w, h.x, h.y);
+// The game opens with the first hero selected, its walk dots and targets showing.
 await audit(page, 'daily, hero selected');
-for (const a of line) {
-  const u = st.units.find((v) => v.id === a.hero)!;
-  if (a !== first) await tapTile(page, s.puzzle.w, u.x, u.y);
-  const moves = a.to[0] !== u.x || a.to[1] !== u.y;
-  if (moves) await tapTile(page, s.puzzle.w, a.to[0], a.to[1]);
-  if (a.target) await tapTile(page, s.puzzle.w, a.target[0], a.target[1]);
-  else if (moves) await tapTile(page, s.puzzle.w, a.to[0], a.to[1]);
-  else await page.getByRole('button', { name: 'Wait', exact: true }).click();
-  st = applyAction(st, a)!;
-}
+await playTaps(page, s.puzzle, line, (x, y) => tapTile(page, s.puzzle.w, x, y));
 await page.getByRole('button', { name: 'Strike', exact: true }).click();
 await page.waitForSelector('.sheet h2');
 await page.waitForTimeout(600);

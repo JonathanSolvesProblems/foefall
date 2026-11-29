@@ -2,8 +2,9 @@
 // state on a phone-sized and a desktop viewport. Needs `npm run local` running. Usage: npx tsx tools/shoot.ts [day]
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { playLine as playTaps } from './play';
 import { dayNumber } from '../src/shared/engine/generator';
-import { initialState, applyAction, type Action, type Puzzle } from '../src/shared/engine/rules';
+import { type Action, type Puzzle } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 import { WARMUP } from '../src/shared/trials/warmup';
@@ -25,17 +26,7 @@ async function tile(page: Page, p: Puzzle, x: number, y: number) {
 }
 
 async function playLine(page: Page, p: Puzzle, line: Action[]) {
-  let s = initialState(p);
-  for (const a of line) {
-    const h = s.units.find((u) => u.id === a.hero)!;
-    const moves = a.to[0] !== h.x || a.to[1] !== h.y;
-    await tile(page, p, h.x, h.y);
-    if (moves) await tile(page, p, a.to[0], a.to[1]);
-    if (a.target) await tile(page, p, a.target[0], a.target[1]);
-    else if (moves) await tile(page, p, a.to[0], a.to[1]);
-    else await page.getByRole('button', { name: 'Wait' }).click();
-    s = applyAction(s, a)!;
-  }
+  await playTaps(page, p, line, (x, y) => tile(page, p, x, y));
 }
 
 async function run(viewport: { width: number; height: number }, tag: string) {

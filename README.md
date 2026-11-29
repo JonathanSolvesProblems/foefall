@@ -35,7 +35,7 @@ In the subreddit, a moderator can use the menu item **Foefall: post today's tria
    - **Thornback Boar** shakes thorns onto all four sides.
    - **Shardrunner Thief** throws a knife that hits the first thing in its path (the dashed line).
    - **Cinder Acolyte** calls fire down in a cross two tiles ahead.
-2. **Move your heroes.** Tap a hero, tap a gold dot to walk, then tap a ringed target to use its ability. Tap the hero again (or press Wait) to end its turn without one.
+2. **Move your heroes.** Tap a hero, tap a gold dot to walk, then tap a ringed target to use its ability. To use it without walking, tap a ringed target straight away, or tap the hero itself first if the target is another hero. Tapping the hero again (or Wait) ends its turn without one. Tapping another hero who has not acted switches to them.
    - **Vanguard** (Shield Bash): shove an adjacent creature one tile.
    - **Reaver** (Hurl): throw an adjacent creature over your head to the far side.
    - **Gloamhunter** (Tetherline): hook the first creature in a line and drag it to you.

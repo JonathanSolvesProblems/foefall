@@ -3,8 +3,9 @@
 // Needs `npm run local`. Usage: npx tsx tools/forge-check.ts
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { playLine as playTaps } from './play';
 import { dayNumber } from '../src/shared/engine/generator';
-import { applyAction, initialState, type Action, type Puzzle } from '../src/shared/engine/rules';
+import { type Action, type Puzzle } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 import { WARMUP } from '../src/shared/trials/warmup';
@@ -35,17 +36,7 @@ async function tapButton(page: Page, name: string | RegExp, exact = false) {
 }
 
 async function playLine(page: Page, p: Puzzle, line: Action[]) {
-  let s = initialState(p);
-  for (const a of line) {
-    const h = s.units.find((u) => u.id === a.hero)!;
-    const moves = a.to[0] !== h.x || a.to[1] !== h.y;
-    await tapTile(page, p, h.x, h.y);
-    if (moves) await tapTile(page, p, a.to[0], a.to[1]);
-    if (a.target) await tapTile(page, p, a.target[0], a.target[1]);
-    else if (moves) await tapTile(page, p, a.to[0], a.to[1]);
-    else await tapButton(page, 'Wait', true);
-    s = applyAction(s, a)!;
-  }
+  await playTaps(page, p, line, (x, y) => tapTile(page, p, x, y));
 }
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
