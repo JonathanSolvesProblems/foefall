@@ -1,6 +1,8 @@
-# Foefall: Devpost submission draft
+# Foefall: Devpost submission
 
-Draft, 15 November 2026. Every `[X]` is a fact still to be measured or confirmed; nothing here is invented. Final values go in the fenced blocks only.
+Updated 29 November 2026 with the first real numbers from r/Foefall. Two things are still open and marked `[X]`:
+the player quote (due 3 December) and the YouTube link for the video. Numbers are refreshed from the `[stats]` line
+(`npx devvit logs r/Foefall foefall --since 1h` after an upload) on 5 December. Final values go in the fenced blocks only.
 
 ## Project name
 
@@ -11,13 +13,13 @@ Foefall
 ## Elevator pitch (200 characters max)
 
 ```
-Every monster shows where it will strike. Make them strike each other. A daily tactics puzzle ported from my MMO Orvandel, where the subreddit hunts every way to win. [X redditors, Y ways found]
+Every monster shows where it will strike. Make them strike each other. A daily tactics puzzle ported from my MMO Orvandel, where the subreddit hunts every way to win.
 ```
 
 ## Port note (the form asks ports to say so)
 
 ```
-This is a port. Foefall brings the world, nations, hero classes, creatures and signature combat mechanic of Orvandel, my browser MMORPG (play.jonathansolvesproblems.com), to Reddit as a daily game. The Devvit app was built new for this hackathon from 15 November 2026.
+This is a port. Foefall brings the world, nations, hero classes, creatures and signature combat mechanic of Orvandel, my browser MMORPG (play.jonathansolvesproblems.com), to Reddit as a daily game. I own Orvandel and all of its IP. The Devvit app was built new for this hackathon from 15 November 2026.
 ```
 
 ## Story
@@ -28,39 +30,59 @@ In Orvandel, the MMO I have been building, the big attacks are marked on the gro
 
 ### What it does
 
-A new trial goes up in the subreddit every day. Each monster shows the tiles it will strike: the Duskfield Wolf bites the tile it faces, the Thornback Boar shakes thorns on all four sides, the Shardrunner Thief throws a knife at the first thing in its path, the Cinder Acolyte calls fire two tiles ahead. Your heroes each move once and use one ability: shove, hurl, drag, swap, or drop a falling star. Then you press Strike and every monster strikes at the same moment. Clear the board with every hero standing and every lamp lit.
+A new trial goes up in the subreddit every day and is pinned to the top. Each monster shows the tiles it will strike: the Duskfield Wolf bites the tile it faces, the Thornback Boar shakes thorns on all four sides, the Shardrunner Thief throws a knife at the first thing in its path, the Cinder Acolyte calls fire two tiles ahead. Your heroes each move once and use one ability: shove, hurl, drag, swap, or drop a falling star. Then you press Strike and every monster strikes at the same moment. Clear the board with every hero standing and every lamp lit.
 
-A forecast above the board updates on every tap, so you always see who will fall before you commit. Undo is free; only Strike counts as a try. After three failed tries you can ask for a first step: one hero's opening move from a way you have not found yet, marked on the board.
+A forecast above the board updates on every tap, so you always see who will fall before you commit. Undo is free; only Strike counts as a try. First-time players get a one-move warm-up with hints, and after three failed tries you can ask for a first step: one hero's opening move from a way you have not found yet, marked on the board.
 
-Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave your result in the day's thread, pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
+Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your try count and ways found, posted as you, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
 
-The week follows the moon: gentle under the New Moon on Monday, fiendish under the Broken Moon on Saturday, and many paths on Sunday.
+The week follows the moon: gentle under the New Moon on Monday, hard under the Broken Moon on Saturday, and many paths on Sunday.
+
+On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways. Across the first 15 days r/Foefall logged 10 plays, 9 clears, 9 of 31 ways found, 6 chalk marks and the first player-built trial. [X: refresh on 5 December]
 
 ### How I built it
 
-Devvit Web: an inline launch screen in the feed and an expanded game view, both React and SVG, over a Hono server with Redis. The scheduler posts each day's trial at 00:01 UTC. User actions post the chalk-mark comment and the subscribe prompt, the app sets user flair for nation and streak, and Devvit Journeys records each session (start on the first move, progress per hero action, end on a win). A player-built trial becomes its own interactive post.
+Devvit Web: an inline launch screen in the feed and an expanded game view, both React and SVG, over a Hono server with Redis. The scheduler posts each day's trial at 00:01 UTC, flairs it by difficulty and pins it. Chalk marks are posted as the player, as replies under one stickied comment per post, which is the pattern Reddit's user-actions guide asks for. The app sets user flair for nation and streak, and a player-built trial becomes its own interactive post with its own hunt.
 
-Every trial is generated backwards so it can be won: monsters placed so their strikes land on each other, then each hero's ability undone once, then the heroes scattered. An exhaustive solver then plays every order of heroes, every tile and every target, and keeps a trial only if it can be won, cannot be won by doing nothing, needs every hero, and has the number of ways its weekday calls for. The server replays every claimed turn with the same rules before recording it.
+Every trial is generated backwards so it can be won: monsters placed so their strikes land on each other, then each hero's ability undone once, then the heroes scattered. An exhaustive solver then plays every order of heroes, every tile and every target, and keeps a trial only if it can be won, cannot be won by doing nothing, needs every hero, and has the number of ways its weekday calls for. The server replays every claimed turn with the same rules before recording it, so a client cannot claim a win it did not play.
+
+Following the Devvit Rules, every key that holds a username or avatar expires 30 days after its last write, and deleting a trial's post deletes what the app stored about it.
 
 ### Challenges I ran into
 
 The first rules had monsters strike one after another. Before writing a test I worked out that the last monster to strike could then never be hit, so a full clear through strikes was impossible. Making every monster strike at the same moment fixed it and made the board easier to read.
 
-On a real phone, an older Reddit app showed only the post's text fallback. The fallback now tells people to update the app or open the post in a browser.
+A playtest on a real phone showed that tapping your second hero, with the first selected, used an ability on it instead of selecting it, and two of one Sunday's five ways could not be entered by tapping at all. All input now goes through one set of rules, and a test plays every way of all 120 trials by taps alone.
 
 ### Accomplishments that I'm proud of
 
-- 120 days of trials, each checked by the solver, with `npm test` re-solving every one.
-- Played end to end on a real Galaxy S24 in the Reddit app, signed out, from the feed card to a win.
-- [X: the first public numbers, e.g. players, clears and ways found on the first trials, from the Journeys dashboard or the post counters]
+- 120 days of trials, each checked by the solver, with `npm test` re-solving every one and playing every way by taps.
+- Played end to end on a real Galaxy S24 in the Reddit app, from the feed card to a win and a chalk mark in the thread.
+- On its first shared day, the subreddit found every way through the trial within hours.
 
 ### What I learned
 
-[X]
+Players read a board faster when every threat is on screen at once. The forecast line, which counts who falls before you commit, did more for first-time players than any tutorial text.
 
 ### What's next for Foefall
 
-[X: the community outreach sent before submitting, named].
+Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreach players who tried it back for the daily streak. The season file already runs to 14 March 2027.
+
+## Player quote (for the story, once confirmed)
+
+```
+[X: HitcherUK or another commenter, quoted exactly, with a link to the comment]
+```
+
+## Why it fits Best Ported Daily Game
+
+```
+The prize asks for the best daily game built on a developer's existing IP. Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle native to Reddit.
+Delightful UX: a one-move warm-up, a live forecast on every tap, free undo, and a nudge after three misses; it fits the post on phone and desktop.
+Polish: 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules.
+Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks post as the player, nations and streaks become flair, and players build trials for each other.
+Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, and a Sunday community pick of the best player-built trial.
+```
 
 ## Built with
 
@@ -72,10 +94,16 @@ devvit, react, typescript, hono, redis, vite, vitest, playwright
 
 ```
 App listing: https://developers.reddit.com/apps/foefall
-Demo post: [X: the r/Foefall post]
+Demo post: https://www.reddit.com/r/Foefall/comments/1y80ddm/
+Subreddit: https://www.reddit.com/r/Foefall/
 Repo: https://github.com/JonathanSolvesProblems/foefall
+Video: [X: YouTube link once uploaded]
 Orvandel: https://play.jonathansolvesproblems.com
 ```
+
+## Gallery
+
+Ten slides in `tools/shots/gallery/` (1-feed to 10-week), captions in `tools/shots/gallery/captions.md`. Upload in number order.
 
 ## Credits (also in the app's help sheet and the README)
 
