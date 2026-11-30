@@ -101,6 +101,13 @@ On a test subreddit (name ending in `_dev`), every upload runs a self-check on R
 | `src/client/` | The splash (inline in the feed) and the game (expanded), React and SVG |
 | `tools/` | Season generator, calibration, local preview, screenshot harness, icon renderer |
 
+## What's next
+
+- **More monsters and heroes.** Each new strike shape or ability multiplies the boards the generator can make, so the daily trials keep changing without leaving the one-turn format.
+- **A longer multi-turn mode.** A player suggested it on launch day. The daily trial stays one turn, so it can be finished in a couple of minutes; a separate mode with several turns per board could sit beside it, the way the Gauntlet does. The solver would need to search more moves to check those boards.
+- **Chalk marks from each player's own account.** That switches on once the app is approved; until then each comment names its player.
+- **Discovery for r/Foefall** after the hackathon, and streak reminders if the game qualifies for Reddit's notification program.
+
 ## Credits
 
 - World, nations, classes and creatures: Orvandel, by Jonathan Andrei.
