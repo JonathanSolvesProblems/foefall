@@ -60,6 +60,10 @@ A playtest on a real phone showed that tapping your second hero, with the first 
 - Played end to end on a real Galaxy S24 in the Reddit app, from the feed card to a win and a chalk mark in the thread.
 - On its first shared day, the subreddit found every way through the trial within hours.
 
+### Built from player feedback
+
+The day after launch u/HitcherUK asked: "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." It shipped that night. Point at anything with a mouse, or tap a monster, lamp or rock on a phone, and the line under the board says what it is, which way it faces and who strikes that tile, while that monster's own strike lights up and the others dim. A playtest the same evening also caught a hero's walk being dropped when Strike was pressed before ending the turn; that was fixed, with a test that walks every hero to every tile of all 120 trials and checks the forecast against the result.
+
 ### What I learned
 
 Players read a board faster when every threat is on screen at once. The forecast line, which counts who falls before you commit, did more for first-time players than any tutorial text.
