@@ -93,8 +93,8 @@ const SLIDES: Slide[] = [
   {
     name: 'chalk',
     headline: 'One tap leaves a chalk mark',
-    sub: 'Your result posts as you, under the day’s one pinned comment, with your nation and streak as flair. The way itself stays secret.',
-    caption: 'A chalk mark in the day’s thread: posted as the player, with nation and streak flair, the try count and ways found, and no spoiler.',
+    sub: 'Your result goes in the day’s thread with your name on it, under the one pinned comment. The way itself stays secret.',
+    caption: 'A chalk mark in the day’s thread: the player’s name, nation, try count and ways found, under the pinned comment, with no spoiler.',
     kind: 'phone',
     images: [{ file: `${PHONE}/shot-f11-thread.png`, badge: 'r/Foefall, Reddit app', crop: { top: 720, bottom: 280 } }],
   },

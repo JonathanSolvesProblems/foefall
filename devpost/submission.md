@@ -1,7 +1,7 @@
 # Foefall: Devpost submission
 
-Updated 29 November 2026 with the first real numbers from r/Foefall. Two things are still open and marked `[X]`:
-the player quote (due 3 December) and the YouTube link for the video. Numbers are refreshed from the `[stats]` line
+Updated 29 November 2026 with the first real numbers from r/Foefall and the first player quote (evidence:
+`broll/evidence/`). One thing is still open and marked `[X]`: the YouTube link for the video. Numbers are refreshed from the `[stats]` line
 (`npx devvit logs r/Foefall foefall --since 1h` after an upload) on 5 December. Final values go in the fenced blocks only.
 
 ## Project name
@@ -34,15 +34,15 @@ A new trial goes up in the subreddit every day and is pinned to the top. Each mo
 
 A forecast above the board updates on every tap, so you always see who will fall before you commit. Undo is free; only Strike counts as a try. First-time players get a one-move warm-up with hints, and after three failed tries you can ask for a first step: one hero's opening move from a way you have not found yet, marked on the board.
 
-Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your try count and ways found, posted as you, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
+Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your name, try count and ways found, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
 
 The week follows the moon: gentle under the New Moon on Monday, hard under the Broken Moon on Saturday, and many paths on Sunday.
 
-On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways. Across the first 15 days r/Foefall logged 10 plays, 9 clears, 9 of 31 ways found, 6 chalk marks and the first player-built trial. [X: refresh on 5 December]
+On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Across the first 15 days r/Foefall logged 10 plays, 9 clears, 9 of 31 ways found and the first player-built trial. [X: refresh on 5 December]
 
 ### How I built it
 
-Devvit Web: an inline launch screen in the feed and an expanded game view, both React and SVG, over a Hono server with Redis. The scheduler posts each day's trial at 00:01 UTC, flairs it by difficulty and pins it. Chalk marks are posted as the player, as replies under one stickied comment per post, which is the pattern Reddit's user-actions guide asks for. The app sets user flair for nation and streak, and a player-built trial becomes its own interactive post with its own hunt.
+Devvit Web: an inline launch screen in the feed and an expanded game view, both React and SVG, over a Hono server with Redis. The scheduler posts each day's trial at 00:01 UTC, flairs it by difficulty and pins it. Chalk marks are user-action comments, replies under one stickied comment per post, which is the pattern Reddit's user-actions guide asks for. Until the app is approved, Reddit posts them from the app account for everyone but me, so each one names its player in the text. The app sets user flair for nation and streak, and a player-built trial becomes its own interactive post with its own hunt.
 
 Every trial is generated backwards so it can be won: monsters placed so their strikes land on each other, then each hero's ability undone once, then the heroes scattered. An exhaustive solver then plays every order of heroes, every tile and every target, and keeps a trial only if it can be won, cannot be won by doing nothing, needs every hero, and has the number of ways its weekday calls for. The server replays every claimed turn with the same rules before recording it, so a client cannot claim a win it did not play.
 
@@ -71,7 +71,7 @@ Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreac
 ## Player quote (for the story, once confirmed)
 
 ```
-[X: HitcherUK or another commenter, quoted exactly, with a link to the comment]
+"I'm hooked as you can probably tell. :)" u/HitcherUK, r/IntoTheBreach, 29 November 2026, after clearing trial #15 on try 5 and returning to find a second way. https://www.reddit.com/r/IntoTheBreach/comments/1y8egnu/
 ```
 
 ## Why it fits Best Ported Daily Game
@@ -80,7 +80,7 @@ Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreac
 The prize asks for the best daily game built on a developer's existing IP. Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle native to Reddit.
 Delightful UX: a one-move warm-up, a live forecast on every tap, free undo, and a nudge after three misses; it fits the post on phone and desktop.
 Polish: 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules.
-Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks post as the player, nations and streaks become flair, and players build trials for each other.
+Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
 Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, and a Sunday community pick of the best player-built trial.
 ```
 
