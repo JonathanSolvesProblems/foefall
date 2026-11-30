@@ -36,7 +36,7 @@ A forecast above the board updates on every tap, so you always see who will fall
 
 Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your name, try count and ways found, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
 
-The week follows the moon: gentle under the New Moon on Monday, hard under the Broken Moon on Saturday, and many paths on Sunday.
+The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
 On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Across the first 15 days r/Foefall logged 10 plays, 9 clears, 9 of 31 ways found and the first player-built trial. [X: refresh on 5 December]
 

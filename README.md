@@ -6,7 +6,7 @@ Foefall is a daily tactics puzzle for Reddit, set in the world of [Orvandel](htt
 
 Most trials can be won more than one way, and the subreddit hunts for all of them together. The first redditor to find each way gets their name on it.
 
-**Play it:** [r/Foefall](https://www.reddit.com/r/Foefall/). Open the newest post and tap Begin. It plays inside the post, on mobile or desktop, with no account needed to play (an account saves your streak and puts your name on the ways you find).
+**Play it:** [r/Foefall](https://www.reddit.com/r/Foefall/). Today's trial is the pinned post at the top: open it and tap Begin. It plays inside the post, on mobile or desktop, with no account needed to play (an account saves your streak and puts your name on the ways you find).
 
 It is a port: Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (big attacks marked on the ground before they land) and turns them into a bite-sized daily game built for Reddit.
 
