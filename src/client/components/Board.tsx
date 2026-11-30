@@ -22,6 +22,11 @@ export type BoardProps = {
   /** After Strike: a burst on each tile where something fell. */
   bursts?: readonly { id: string; x: number; y: number; hero: boolean }[] | undefined;
   onTile?: ((x: number, y: number) => void) | undefined;
+  /** A mouse over a tile (null when it leaves the board), for the hover tip. Touch screens inspect by tapping instead. */
+  onHover?: ((xy: readonly [number, number] | null) => void) | undefined;
+  /** The tile being inspected, outlined, and the monster whose strike tiles stand out while the others dim. */
+  inspected?: readonly [number, number] | null | undefined;
+  focus?: string | null | undefined;
   /** A stuck player's first step: the hero to use, where it walks, and what it targets. */
   nudge?: { from: readonly [number, number]; to: readonly [number, number]; target: readonly [number, number] | null } | null | undefined;
   label: string;
@@ -105,7 +110,15 @@ export function Board(props: BoardProps) {
   }
 
   return (
-    <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={props.label} className={props.striking ? 'striking' : ''}>
+    <svg
+      viewBox={`-4 -4 ${W + 8} ${H + 8}`}
+      role="img"
+      aria-label={props.label}
+      className={props.striking ? 'striking' : ''}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') props.onHover?.(null);
+      }}
+    >
       <defs>
         <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="12" height="12" fill="#c8443a" fillOpacity="0.28" />
@@ -134,8 +147,11 @@ export function Board(props: BoardProps) {
       ))}
 
       {/* Struck tiles: everything a monster will hit when you press Strike */}
-      {props.strikes.map((ev) =>
-        ev.tiles.map(([x, y]) => (
+      {props.strikes.map((ev) => {
+        // While a monster is inspected, its own strike stands out and the others step back.
+        const focused = props.focus === ev.attacker;
+        const dimmed = !!props.focus && !focused;
+        return ev.tiles.map(([x, y]) => (
           <rect
             key={`s${ev.attacker}${x},${y}`}
             className="strike-tile"
@@ -145,12 +161,12 @@ export function Board(props: BoardProps) {
             height={T - 8}
             rx="8"
             fill="url(#hatch)"
-            stroke="#ff7a5c"
-            strokeWidth="2.5"
-            opacity="0.85"
+            stroke={focused ? '#ffd9a0' : '#ff7a5c'}
+            strokeWidth={focused ? 5 : 2.5}
+            opacity={dimmed ? 0.3 : focused ? 1 : 0.85}
           />
-        ))
-      )}
+        ));
+      })}
 
       {/* The thief's knife flies until it hits something */}
       {props.strikes.length > 0 &&
@@ -282,6 +298,22 @@ export function Board(props: BoardProps) {
         </g>
       ))}
 
+      {/* The inspected tile */}
+      {props.inspected && (
+        <rect
+          className="inspect-ring"
+          pointerEvents="none"
+          x={props.inspected[0] * T + 2}
+          y={props.inspected[1] * T + 2}
+          width={T - 4}
+          height={T - 4}
+          rx="10"
+          fill="none"
+          stroke="#f6e1a8"
+          strokeWidth="3"
+        />
+      )}
+
       {/* Tap layer */}
       {props.onTile &&
         Array.from({ length: state.w * state.h }, (_, i) => {
@@ -299,6 +331,9 @@ export function Board(props: BoardProps) {
               fill="transparent"
               style={{ cursor: actionable ? 'pointer' : 'default' }}
               onClick={() => props.onTile?.(x, y)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') props.onHover?.([x, y]);
+              }}
             />
           );
         })}

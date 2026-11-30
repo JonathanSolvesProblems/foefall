@@ -12,6 +12,7 @@ import { EMPTY_FORGE, ForgeEditor } from './components/ForgeEditor';
 import { CLASS_ICON, IconBadge, Moon } from './components/art';
 import { HelpSheet, ResultSheet } from './components/Sheets';
 import { api } from './lib/api';
+import { inspectTile } from './lib/inspect';
 import { journey } from './lib/journey';
 import { sfx } from './lib/sfx';
 import { useTrial } from './lib/useTrial';
@@ -138,10 +139,25 @@ function Play(props: {
   };
   const offerNudge = mode === 'daily' && (fails >= 3 || (data?.me.tries ?? 0) >= 3);
 
+  // The hover tip: a mouse over a tile, or (on a touch screen) a tap on something there is nothing to do with.
+  const [inspect, setInspect] = useState<readonly [number, number] | null>(null);
+  const canInspect = phase === 'plan' && mode !== 'warmup';
+  const onHover = (xy: readonly [number, number] | null) => setInspect(canInspect ? xy : null);
+
   const onTile = (x: number, y: number) => {
     if (phase !== 'plan') return;
     journey.start();
     setIntro(false);
+    // A tap the input rules would ignore (a monster out of reach, terrain, a hero who has acted) inspects instead, and
+    // leaves a half-made walk alone, so checking a monster's strike mid-move costs nothing.
+    const at = (tiles: readonly (readonly [number, number])[]) => tiles.some(([tx, ty]) => tx === x && ty === y);
+    const ready = t.display.units.find((u) => u.x === x && u.y === y && u.side === 'hero' && !t.committed.acted.includes(u.id));
+    if (canInspect && !at(t.targetTiles) && !at(t.moveTiles) && !ready && inspectTile(t.display, t.strikes, x, y)) {
+      setInspect([x, y]);
+      journey.interaction('inspect');
+      return;
+    }
+    setInspect(null);
     const r = t.tap(x, y);
     if (r === 'select') sfx.select();
     else if (r === 'move') sfx.step();
@@ -239,6 +255,9 @@ function Play(props: {
   // A nudge shows until its hero has acted; its words replace the hint unless another hero is selected.
   const nudgeLive = planning && nudge && !t.committed.acted.includes(nudge.hero) ? nudge : null;
   if (nudgeLive && (!sel || sel.id === nudgeLive.hero)) hint = nudgeLive.text;
+  // An inspected tile speaks over the hint while it is up; the next tap or the mouse leaving brings the hint back.
+  const inspected = canInspect && inspect ? inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed) : null;
+  if (inspected) hint = inspected.text;
 
   const sub =
     mode === 'proof'
@@ -320,6 +339,9 @@ function Play(props: {
             hitting={fx?.hitting}
             bursts={fx?.bursts}
             onTile={onTile}
+            onHover={onHover}
+            inspected={inspected ? inspect : null}
+            focus={inspected?.focus}
             nudge={nudgeLive}
             label={`Trial board, ${puzzle.w} by ${puzzle.h}`}
           />

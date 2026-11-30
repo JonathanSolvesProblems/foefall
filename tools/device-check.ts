@@ -110,8 +110,41 @@ async function run(tag: string, viewport: { width: number; height: number }, dpr
   await tapButton(page, 'Undo');
   if ((await page.locator('.hero-card.done').count()) !== 0) findings.push(`${tag}: Undo after Wait did not restore the hero`);
 
-  // Stuck: three failed strikes offer a nudge, which marks a legal first step and explains it, until that hero acts.
   const s = trialFor(season, day);
+
+  // The hover tip (a player's request): tapping a monster out of reach says what it does, picks out its strike, fits
+  // the two-line hint row, and leaves the board where it was. A mouse over it does the same on desktop.
+  {
+    const top = await boardTop(page);
+    for (const e of s.puzzle.enemies) {
+      await tapTile(page, s.puzzle, e.x, e.y);
+      const hint = page.locator('.hint');
+      const text = (await hint.textContent()) ?? '';
+      const short = { wolf: 'Wolf', boar: 'Boar', thief: 'Thief', acolyte: 'Acolyte' }[e.mob];
+      const fits = await hint.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+      const ringed = await page.locator('.inspect-ring').count();
+      // A monster the selected hero can target is acted on instead; only check the ones the tap inspects.
+      if (ringed) {
+        if (!text.startsWith(`${short}:`)) findings.push(`${tag}: tapping the ${short} did not describe it ("${text}")`);
+        if (!fits) findings.push(`${tag}: the ${short}'s tip overflows the hint row ("${text}")`);
+      }
+      if (Math.abs((await boardTop(page)) - top) > 0.5) findings.push(`${tag}: the board moved when inspecting the ${short}`);
+    }
+    await page.screenshot({ path: `${OUT}/${tag}-3a-inspect.png` });
+    const e = s.puzzle.enemies[0]!;
+    const box = (await page.locator('.board-wrap svg').boundingBox())!;
+    const scale = box.width / (s.puzzle.w * 100 + 8);
+    await page.mouse.move(box.x + (4 + e.x * 100 + 50) * scale, box.y + (4 + e.y * 100 + 50) * scale);
+    await page.waitForTimeout(150);
+    if (!(await page.locator('.inspect-ring').count())) findings.push(`${tag}: pointing at a monster with a mouse shows no tip`);
+    await page.mouse.move(1, 1);
+    await page.waitForTimeout(150);
+    if (await page.locator('.inspect-ring').count()) findings.push(`${tag}: the tip stays after the mouse leaves the board`);
+    // A monster within reach was acted on rather than inspected: take every such action back before going on.
+    for (let i = 0; i < 4; i++) await tapButton(page, 'Undo').catch(() => undefined);
+  }
+
+  // Stuck: three failed strikes offer a nudge, which marks a legal first step and explains it, until that hero acts.
   for (let i = 0; i < 3; i++) {
     if (i > 0) await tapButton(page, 'Start over');
     await tapButton(page, 'Strike');

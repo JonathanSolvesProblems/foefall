@@ -505,6 +505,10 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
           moment. Win when every monster falls, no hero is struck and every lamp
           stays lit.
         </p>
+        <p className="muted" style={{ fontSize: 14, margin: '0 0 6px' }}>
+          Not sure what something does? Tap a monster, a lamp or a rock (or
+          point at it) to see what it does and light up just its strike.
+        </p>
         <h3>Your heroes today</h3>
         <div className="help-grid">
           {classes.map((c) => (
