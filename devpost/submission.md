@@ -38,7 +38,7 @@ Most trials can be won more than one way, and that is the Reddit part. The post 
 
 The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
-On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Across the first 15 days r/Foefall logged 10 plays, 9 clears, 9 of 31 ways found and the first player-built trial. [X: refresh on 5 December]
+On 29 November, the day I shared it on r/IntoTheBreach, today's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" By that evening players had gone back through the archive too: r/Foefall logged 42 plays, 40 clears, 27 of the 32 ways found across the first 16 trials, 21 chalk marks and the first player-built trial. [X: refresh on 5 December]
 
 ### How I built it
 
