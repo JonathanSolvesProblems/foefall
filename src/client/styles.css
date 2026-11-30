@@ -1041,3 +1041,83 @@ button {
   text-align: center;
   font-size: 13px;
 }
+
+/* The Gauntlet: intro and summary screens, and the six-floor track. */
+.gauntlet-screen {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 16px;
+}
+
+.gauntlet-card {
+  width: min(520px, 100%);
+  margin: auto 0;
+  padding: 20px 16px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #221829, #160f1b);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.gauntlet-card h3,
+.gauntlet-card .board-list {
+  text-align: left;
+}
+
+.gauntlet-card .small {
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.floor-track {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.floor-track li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--night-2);
+  color: var(--muted);
+}
+
+.floor-track .n {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.floor-track .feel {
+  font-size: 11px;
+}
+
+.floor-track li.cleared {
+  border-color: var(--gold-lo);
+  background: #2a2112;
+  color: var(--gold-hi);
+}
+
+.floor-track li.current {
+  border-color: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px #d9b66b44;
+}
+
+.floor-track li.fell {
+  border-color: var(--ember);
+  color: var(--ember-hi);
+}

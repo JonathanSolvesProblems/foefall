@@ -34,6 +34,7 @@ function Splash() {
   }, [data]);
 
   const open = (e: MouseEvent) => requestExpandedMode(e.nativeEvent, 'game');
+  const openGauntlet = (e: MouseEvent) => requestExpandedMode(e.nativeEvent, 'gauntlet');
   const me = data?.me;
   const c = data?.community;
   const leader = c ? [...NATION_LIST].sort((a, b) => c.nations[b] - c.nations[a]).find((n) => c.nations[n] > 0) : undefined;
@@ -130,9 +131,16 @@ function Splash() {
           </div>
         </div>
 
-        <button className="btn primary splash-cta" onClick={open}>
-          {cta}
-        </button>
+        <div className="splash-actions">
+          <button className="btn primary splash-cta" onClick={open}>
+            {cta}
+          </button>
+          {data && (
+            <button className="btn splash-gauntlet" onClick={openGauntlet} aria-label="Run today's Gauntlet: six trials, three lives">
+              Gauntlet
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

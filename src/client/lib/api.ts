@@ -1,5 +1,6 @@
 import type { AttemptResponse, ErrorResponse, ForgeResponse, InitResponse, Nation, OkResponse } from '../../shared/api';
 import type { Action, Puzzle } from '../../shared/engine/rules';
+import type { GauntletStrikeRequest, GauntletStrikeResponse, GauntletView } from '../../shared/gauntlet';
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -23,4 +24,7 @@ export const api = {
   chalk: () => call<OkResponse>('/api/chalk', {}),
   subscribe: () => call<OkResponse>('/api/subscribe', {}),
   forge: (puzzle: Puzzle, proof: Action[], title: string) => call<ForgeResponse>('/api/forge', { puzzle, proof, title }),
+  gauntlet: () => call<GauntletView>('/api/gauntlet'),
+  gauntletStrike: (req: GauntletStrikeRequest) => call<GauntletStrikeResponse>('/api/gauntlet/strike', req),
+  gauntletChalk: () => call<OkResponse>('/api/gauntlet/chalk', {}),
 };

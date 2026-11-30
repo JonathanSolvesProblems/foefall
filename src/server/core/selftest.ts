@@ -5,7 +5,8 @@ import { context, reddit, redis } from '@devvit/web/server';
 import { solve } from '../../shared/engine/solver';
 import { verifyForge } from '../../shared/forge';
 import { claimChalk, forgetForge, loadForge, loadInit, recordAttempt, releaseChalk, saveForge, setForgePost, trialFor } from '../../shared/game';
-import { kv, season, today } from './context';
+import { gauntlets, kv, season, today } from './context';
+import { gauntletFor, loadGauntlet, recordGauntletStrike } from '../../shared/gauntlet';
 import { postCommunityPick } from './picks';
 import { chalkThread } from './chalkthread';
 import { isPending } from './claims';
@@ -77,6 +78,22 @@ export async function selfTest(): Promise<string> {
     const fkeys = [`fw:forge:${fid}`, `fw:forge:${fid}:author`, ...['stats', 'ways', 'waycount', 'nations', 'board', 'boardinfo'].map((k) => `fw:d-${fid}:${k}`), `fw:d-${fid}:u:${who.userId}`];
     await Promise.all(fkeys.map((k) => redis.expire(k, 3600)));
   }
+  // The Gauntlet, on the scratch day: a failed Strike costs a life, today's first floor won by its solver line climbs
+  // to floor 2, and the run reads back from Redis. The scratch day maps to today's floors (they wrap like the season).
+  const gfloor = gauntletFor(gauntlets, scratch).floors[0]!.puzzle;
+  const gline = solve(gfloor, { budget: 400_000 }).ways[0]?.line;
+  if (!gline) problems.push('no line for the Gauntlet’s first floor');
+  else {
+    // A fresh run each time: the last check's scratch run lives for an hour and would start this one on floor 2.
+    await redis.del(`fg:${scratch}:run:${who.userId}`, `fg:${scratch}:board`, `fg:${scratch}:stats`);
+    const lost = await recordGauntletStrike(kv, gauntlets, { day: scratch, who, actions: [], floor: 0, nowMs: Date.now() });
+    const won = await recordGauntletStrike(kv, gauntlets, { day: scratch, who, actions: gline, floor: 0, nowMs: Date.now() });
+    const back = await loadGauntlet(kv, gauntlets, { day: scratch, who });
+    if (lost.type !== 'gauntlet-strike' || lost.win || lost.view.lives !== 2) problems.push('a failed Gauntlet strike did not cost a life');
+    else if (won.type !== 'gauntlet-strike' || !won.win) problems.push('the Gauntlet’s first floor could not be won');
+    else if (back.floor !== 1 || back.lives !== 2 || back.board[0]?.name !== who.username) problems.push(`the Gauntlet run read back as floor ${back.floor}, ${back.lives} lives`);
+  }
+  await Promise.all([`fg:${scratch}:run:${who.userId}`, `fg:${scratch}:board`, `fg:${scratch}:stats`].map((k) => redis.expire(k, 3600)));
 
   const postId = await redis.hGet('fw:dayposts', String(day));
   let post = 'no post recorded for today';
@@ -131,5 +148,5 @@ export async function selfTest(): Promise<string> {
   const ms = Date.now() - t0;
   return problems.length
     ? `[selftest] FAIL day ${day}: ${problems.join('; ')} (${ms} ms)`
-    : `[selftest] ok day ${day} (${s.tier}): won way ${r.wayKey} on scratch day, ${res.ways.length} ways, forge round trip won and deleted with its post, chalk claims hold, ${post}, pick: ${pick}, ${community} (${ms} ms)`;
+    : `[selftest] ok day ${day} (${s.tier}): won way ${r.wayKey} on scratch day, ${res.ways.length} ways, forge round trip won and deleted with its post, Gauntlet run saved, chalk claims hold, ${post}, pick: ${pick}, ${community} (${ms} ms)`;
 }

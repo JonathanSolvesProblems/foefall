@@ -52,7 +52,9 @@ internal.post('/triggers/on-app-upgrade', async (c) => {
   // game's own records on the demo subreddit, read with `devvit logs`.
   try {
     const members = await reddit.getCurrentSubreddit().then((s) => s.numberOfSubscribers).catch(() => -1);
-    console.log(`[stats] r/${context.subredditName} (${members} members) ${(await communityStats(kv, season, 1, today())).line}`);
+    const g = await redis.hGetAll(`fg:${today()}:stats`);
+    const gauntlet = `Gauntlet today: ${g.runs ?? 0} runs, ${g.perfect ?? 0} perfect.`;
+    console.log(`[stats] r/${context.subredditName} (${members} members) ${(await communityStats(kv, season, 1, today())).line} ${gauntlet}`);
   } catch (e) {
     console.error('[stats] failed', e);
   }

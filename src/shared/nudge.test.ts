@@ -16,7 +16,8 @@ describe('findNudge', () => {
       const next = applyAction(initialState(p), { hero: n!.hero, to: n!.to, target: n!.target });
       expect(next, `day ${day}: the nudge is not a legal move`).not.toBeNull();
     }
-  });
+    // 1.6 s alone; the default 5 s limit was too tight beside the Gauntlet's solver test running in parallel.
+  }, 60_000);
 
   it('points at a way the player has not won yet', () => {
     // A day with several ways: mark all but the last as found, and the nudge must start the last one.

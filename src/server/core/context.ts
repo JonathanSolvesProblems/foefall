@@ -1,9 +1,13 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { dayNumber } from '../../shared/engine/generator';
 import { type ForgedTrial, type KV, loadForge, type SeasonDay, type Who } from '../../shared/game';
+import type { GauntletDay } from '../../shared/gauntlet';
+import gauntletJson from '../gauntlet.json';
 import seasonJson from '../season.json';
 
 export const season = seasonJson as SeasonDay[];
+/** The daily Gauntlet's six floors per day (tools/gen-gauntlet.ts). Server-side only, sent one floor at a time. */
+export const gauntlets = gauntletJson as GauntletDay[];
 
 /** The Devvit Redis client, narrowed to what the game uses. */
 export const kv: KV = {

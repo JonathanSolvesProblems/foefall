@@ -89,6 +89,30 @@ function mockApi(): Plugin {
           if (!(await game.claimChalk(store, init.day, who.userId, 'local', init.me.ways.length))) return send(409, taken);
           return send(200, { type: 'ok', message: 'Chalk mark left in the comments.' });
         }
+        if (path.startsWith('/api/gauntlet')) {
+          const gm = (await server.ssrLoadModule(resolve('src/shared/gauntlet.ts'))) as typeof import('../src/shared/gauntlet');
+          const all = JSON.parse(readFileSync(resolve('src/server/gauntlet.json'), 'utf8'));
+          if (path === '/api/gauntlet') return send(200, await gm.loadGauntlet(store, all, { day: today, who }));
+          if (path === '/api/gauntlet/strike') {
+            const r = await gm.recordGauntletStrike(store, all, {
+              day: today,
+              who,
+              actions: body.actions as never,
+              floor: Number(body.floor),
+              guest: body.guest as never,
+              nowMs: Date.now(),
+            });
+            return send(r.type === 'error' ? 400 : 200, r);
+          }
+          if (path === '/api/gauntlet/chalk') {
+            // Same rule as the server, one per player per day; no comment is posted.
+            if (!who.userId) return send(401, { type: 'error', message: 'Log in to leave a chalk mark.' });
+            const run = await gm.loadGauntlet(store, all, { day: today, who });
+            if (!run.over) return send(400, { type: 'error', message: 'Finish the run first.' });
+            if (!(await store.hSetNX(`fg:${today}:chalk`, who.userId, '1'))) return send(409, { type: 'error', message: 'Your run is already in the thread.' });
+            return send(200, { type: 'ok', message: 'Your run is in today’s thread.' });
+          }
+        }
         if (path === '/api/subscribe') return send(200, { type: 'ok', message: 'Joined r/forewarned_dev.' });
         return send(404, { type: 'error', message: 'not found' });
         } catch (e) {

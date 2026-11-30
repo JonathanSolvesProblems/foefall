@@ -11,6 +11,8 @@ import { Board } from './components/Board';
 import { EMPTY_FORGE, ForgeEditor } from './components/ForgeEditor';
 import { CLASS_ICON, IconBadge, Moon } from './components/art';
 import { HelpSheet, ResultSheet } from './components/Sheets';
+import { GauntletIntro, GauntletSheet, GauntletSummary } from './components/Gauntlet';
+import type { GauntletStrikeResponse, GauntletView } from '../shared/gauntlet';
 import { api } from './lib/api';
 import { inspectTile } from './lib/inspect';
 import { journey } from './lib/journey';
@@ -30,7 +32,15 @@ function useToast() {
   return { msg, show };
 }
 
-type Mode = 'warmup' | 'daily' | 'proof';
+type Mode = 'warmup' | 'daily' | 'proof' | 'gauntlet';
+
+/** What the Gauntlet's board needs from the run around it (see GauntletRun). */
+type GauntletHooks = {
+  view: GauntletView;
+  onStrike: (actions: Action[]) => Promise<GauntletStrikeResponse | null>;
+  onView: (v: GauntletView) => void;
+  onReload: () => void;
+};
 
 function Play(props: {
   data: InitResponse | null;
@@ -43,12 +53,14 @@ function Play(props: {
   onPublish?: ((actions: Action[], title: string) => Promise<void>) | undefined;
   onBackToForge?: (() => void) | undefined;
   proofWays?: number | undefined;
+  onGauntlet?: (() => void) | undefined;
+  gauntlet?: GauntletHooks | undefined;
 }) {
   const { puzzle, mode, data } = props;
   const t = useTrial(puzzle);
   const [phase, setPhase] = useState<'plan' | 'striking' | 'result'>('plan');
   const [endState, setEndState] = useState<State | null>(null);
-  const [result, setResult] = useState<{ outcome: Outcome; server: AttemptResponse | null } | null>(null);
+  const [result, setResult] = useState<{ outcome: Outcome; server: AttemptResponse | null; gauntlet?: GauntletStrikeResponse | null } | null>(null);
   const [help, setHelp] = useState(false);
   const [busy, setBusy] = useState(false);
   // Ways found when the player last left a chalk mark here (null: use the server's count), and whether they joined.
@@ -91,6 +103,7 @@ function Play(props: {
     setPhase('striking');
     sfx.strike();
     const req = mode === 'daily' ? api.attempt(actions).catch((e: Error) => (props.toast(e.message), null)) : Promise.resolve(null);
+    const greq = mode === 'gauntlet' && props.gauntlet ? props.gauntlet.onStrike(actions) : Promise.resolve(null);
     await sleep(820);
     const before = new Set([...t.committed.fallen.map((f) => f.id), ...t.committed.lost.map((l) => l.id)]);
     setFx({
@@ -104,15 +117,17 @@ function Play(props: {
     setEndState(played.end);
     played.end.fallen.filter((f) => !before.has(f.id)).forEach((_, i) => sfx.fall(i));
     const server = await req;
+    const gres = await greq;
     if (server) props.onData({ me: server.me, community: server.community });
     await sleep(720);
-    setResult({ outcome: played.outcome, server });
+    setResult({ outcome: played.outcome, server, gauntlet: gres });
     setPhase('result');
     if (played.outcome.win) setNudge(null);
     else setFails((f) => f + 1);
     if (played.outcome.win) sfx.win();
     else sfx.lose();
-    if (played.outcome.win && mode !== 'proof') journey.end(true, server?.me.tries ?? 1);
+    if (mode === 'gauntlet') journey.interaction(played.outcome.win ? 'gauntlet_floor' : 'gauntlet_life', `${props.gauntlet?.view.floor ?? 0}`);
+    else if (played.outcome.win && mode !== 'proof') journey.end(true, server?.me.tries ?? 1);
   };
 
   const backToPlan = (keepMoves: boolean) => {
@@ -259,8 +274,10 @@ function Play(props: {
   const inspected = canInspect && inspect ? inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed) : null;
   if (inspected) hint = inspected.text;
 
-  const sub =
-    mode === 'proof'
+  const gv = mode === 'gauntlet' ? props.gauntlet?.view : undefined;
+  const sub = gv
+    ? `Gauntlet · floor ${gv.floor + 1} of ${gv.floors} · ${gv.moon}`
+    : mode === 'proof'
       ? 'Prove your trial: clear it yourself'
       : data?.forge
         ? `Built by u/${data.forge.author}${data.forge.title ? ` · ${data.forge.title}` : ''}`
@@ -276,6 +293,11 @@ function Play(props: {
           <div className="wordmark">Foefall</div>
           <div className="sub">{sub}</div>
         </div>
+        {gv && (
+          <span className="ways-pill" title="Lives left in this run">
+            {gv.lives} {gv.lives === 1 ? 'life' : 'lives'}
+          </span>
+        )}
         {mode === 'daily' && data && (
           <span className="ways-pill" title="Ways the subreddit has found">
             {data.community.ways.length}/{data.community.waysTotal} ways
@@ -388,7 +410,17 @@ function Play(props: {
         </button>
       </div>
 
-      {phase === 'result' && result && (
+      {phase === 'result' && result && mode === 'gauntlet' && props.gauntlet && (
+        <GauntletSheet
+          win={result.outcome.win}
+          res={result.gauntlet ?? null}
+          onContinue={(v) => props.gauntlet!.onView(v)}
+          onAdjust={(v) => (props.gauntlet!.onView(v), backToPlan(true))}
+          onAgain={(v) => (props.gauntlet!.onView(v), backToPlan(false))}
+          onReload={props.gauntlet.onReload}
+        />
+      )}
+      {phase === 'result' && result && mode !== 'gauntlet' && (
         <ResultSheet
           mode={mode}
           puzzle={puzzle}
@@ -405,6 +437,7 @@ function Play(props: {
           onJoin={join}
           joined={joined}
           onForge={props.onForge}
+          onGauntlet={props.onGauntlet}
           onPublish={props.onPublish ? (title: string) => props.onPublish!(t.actions, title) : undefined}
           onBackToForge={props.onBackToForge}
           proofWays={props.proofWays}
@@ -414,6 +447,90 @@ function Play(props: {
       )}
       {help && <HelpSheet puzzle={puzzle} onClose={() => setHelp(false)} />}
     </div>
+  );
+}
+
+/**
+ * The daily Gauntlet around the board: loads today's run, shows the intro, plays each floor, and ends on the summary.
+ * A logged-out player's run lives only here (the server is told where it stands with each Strike, and keeps nothing).
+ */
+function GauntletRun(props: { data: InitResponse; toast: (m: string) => void; onExit: () => void }) {
+  const [view, setView] = useState<GauntletView | null>(null);
+  const [started, setStarted] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [chalked, setChalked] = useState(false);
+  const load = useCallback(() => {
+    setErr(null);
+    api
+      .gauntlet()
+      .then(setView)
+      .catch((e: Error) => setErr(e.message));
+  }, []);
+  useEffect(() => {
+    // The first load sets state only when the request settles (load() also clears an error, for the retry button).
+    api
+      .gauntlet()
+      .then(setView)
+      .catch((e: Error) => setErr(e.message));
+    journey.interaction('gauntlet_open');
+  }, []);
+
+  if (err) {
+    return (
+      <div className="center-msg">
+        <Moon size={80} />
+        <p>The Gauntlet is clouded over: {err}</p>
+        <button className="btn primary" onClick={load}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!view) {
+    return (
+      <div className="center-msg">
+        <Moon size={80} />
+        <p className="muted">Reading the omens…</p>
+      </div>
+    );
+  }
+  if (view.over) {
+    const chalk = async () => {
+      setBusy(true);
+      try {
+        props.toast((await api.gauntletChalk()).message);
+        setChalked(true);
+        journey.interaction('gauntlet_chalk');
+      } catch (e) {
+        props.toast((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    };
+    return <GauntletSummary view={view} onChalk={chalk} chalked={chalked} busy={busy} onExit={props.onExit} />;
+  }
+  if (!started || !view.puzzle) return <GauntletIntro view={view} onBegin={() => setStarted(true)} onExit={props.onExit} />;
+  const v = view;
+  return (
+    <Play
+      key={`gauntlet-${v.floor}`}
+      data={null}
+      puzzle={v.puzzle!}
+      mode="gauntlet"
+      onData={() => undefined}
+      onBeginDaily={props.onExit}
+      toast={props.toast}
+      gauntlet={{
+        view: v,
+        onStrike: (actions) =>
+          api
+            .gauntletStrike({ actions, floor: v.floor, guest: v.saved ? undefined : { floor: v.floor, lives: v.lives } })
+            .catch((e: Error) => (props.toast(e.message), null)),
+        onView: setView,
+        onReload: load,
+      }}
+    />
   );
 }
 
@@ -441,7 +558,8 @@ function App() {
   const [data, setData] = useState<InitResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
-  const [view, setView] = useState<'play' | 'forge'>('play');
+  // gauntlet.html opens straight into the Gauntlet (the feed card's second button); game.html opens the day's trial.
+  const [view, setView] = useState<'play' | 'forge' | 'gauntlet'>(document.body.dataset.mode === 'gauntlet' ? 'gauntlet' : 'play');
   const [draft, setDraft] = useState<Puzzle>(loadDraft);
   const [proofWays, setProofWays] = useState(0);
   const toast = useToast();
@@ -475,6 +593,10 @@ function App() {
     setView('forge');
     journey.interaction('forge_open');
   };
+  const openGauntlet = () => {
+    setView('gauntlet');
+    journey.interaction('gauntlet_from_win');
+  };
   const publish = async (actions: Action[], title: string) => {
     const res = await api.forge(draft, actions, title);
     journey.interaction('forge_posted');
@@ -501,6 +623,8 @@ function App() {
         <p className="muted">Reading the omens…</p>
       </div>
     );
+  } else if (view === 'gauntlet') {
+    body = <GauntletRun data={data} toast={toast.show} onExit={() => setView('play')} />;
   } else if (view === 'forge') {
     body = (
       <ForgeEditor
@@ -544,6 +668,7 @@ function App() {
         onBeginDaily={beginDaily}
         toast={toast.show}
         onForge={data.me.username ? openForge : undefined}
+        onGauntlet={mode === 'daily' ? openGauntlet : undefined}
       />
     );
   }

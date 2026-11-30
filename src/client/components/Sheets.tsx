@@ -142,6 +142,7 @@ export type ResultProps = {
   onJoin: () => void;
   joined?: boolean | undefined;
   onForge?: (() => void) | undefined;
+  onGauntlet?: (() => void) | undefined;
   onPublish?: ((title: string) => Promise<void>) | undefined;
   onBackToForge?: (() => void) | undefined;
   proofWays?: number | undefined;
@@ -427,6 +428,19 @@ export function ResultSheet(p: ResultProps) {
         )}
         {p.server?.saved && me && !me.nation && (
           <NationPicker onPick={p.onNation} busy={p.busy} />
+        )}
+        {p.onGauntlet && (
+          <>
+            <h3>Today’s Gauntlet</h3>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
+              Six trials in a row, from the New Moon to the Broken Moon. Three lives, one run a day.
+            </p>
+            <div className="row">
+              <button className="btn" onClick={p.onGauntlet}>
+                Run the Gauntlet
+              </button>
+            </div>
+          </>
         )}
         {p.onForge && (
           <>

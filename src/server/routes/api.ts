@@ -14,7 +14,9 @@ import {
 } from '../../shared/api';
 import { cleanTitle, verifyForge } from '../../shared/forge';
 import { claimChalk, flairText, loadInit, markSeen, releaseChalk, setForgePost, recordAttempt, saveForge, setNation } from '../../shared/game';
-import { currentWho, kv, season, today, trialForPost } from '../core/context';
+import { currentWho, gauntlets, kv, season, today, trialForPost } from '../core/context';
+import { type GauntletStrikeRequest, GAUNTLET_TIERS, loadGauntlet, recordGauntletStrike } from '../../shared/gauntlet';
+import { TIERS } from '../../shared/engine/generator';
 import { chalkThread } from '../core/chalkthread';
 import { recordForgePost } from '../core/picks';
 import { flairPost, PLAYER_FLAIR } from '../core/post';
@@ -104,6 +106,60 @@ api.post('/seen', async (c) => {
  * approved, Reddit posts user-action comments from the app account for everyone but the app owner, so the text names
  * the player. The way itself is behind a spoiler tag.
  */
+/** The moon each Gauntlet floor sits under, for the chalk mark ("floor 4 of 6, Waxing Gibbous"). */
+const FLOOR_MOON = GAUNTLET_TIERS.map((t) => TIERS[t].moon);
+
+/** The daily Gauntlet: today's run for this player (any post opens the same run). */
+api.get('/gauntlet', async (c) => {
+  try {
+    return c.json(await loadGauntlet(kv, gauntlets, { day: today(), who: await currentWho() }));
+  } catch (e) {
+    console.error('gauntlet load failed', e);
+    return c.json<ErrorResponse>(fail('Could not open the Gauntlet.'), 500);
+  }
+});
+
+api.post('/gauntlet/strike', async (c) => {
+  const body = await c.req.json<GauntletStrikeRequest>().catch(() => null);
+  if (!body || !Array.isArray(body.actions) || typeof body.floor !== 'number') return c.json<ErrorResponse>(fail('Missing actions.'), 400);
+  const res = await recordGauntletStrike(kv, gauntlets, {
+    day: today(),
+    who: await currentWho(),
+    actions: body.actions,
+    floor: body.floor,
+    guest: body.guest,
+    nowMs: Date.now(),
+  });
+  return c.json(res, res.type === 'error' ? 400 : 200);
+});
+
+/** A finished run's chalk mark, in today's trial thread: one per player per day, from a button they press. */
+api.post('/gauntlet/chalk', async (c) => {
+  const who = await currentWho();
+  if (!who.userId || !who.username) return c.json<ErrorResponse>(fail('Log in to leave a chalk mark.'), 401);
+  const day = today();
+  const run = await loadGauntlet(kv, gauntlets, { day, who });
+  if (!run.over) return c.json<ErrorResponse>(fail('Finish the run first.'), 400);
+  const postId = await kv.hGet('fw:dayposts', String(day));
+  if (!postId || !postId.startsWith('t3_')) return c.json<ErrorResponse>(fail('Today’s trial is not posted yet.'), 409);
+  if (!(await kv.hSetNX(`fg:${day}:chalk`, who.userId, '1'))) return c.json<ErrorResponse>(fail('Your run is already in the thread.'), 409);
+  await kv.expire(`fg:${day}:chalk`, 30 * 24 * 60 * 60);
+  const reached = run.perfect
+    ? `cleared all ${run.floors} floors of today's Gauntlet with ${run.lives} ${run.lives === 1 ? 'life' : 'lives'} left`
+    : `reached floor ${run.floor + 1} of ${run.floors} in today's Gauntlet under the ${FLOOR_MOON[run.floor] ?? 'moon'}`;
+  try {
+    const thread = await chalkThread(postId);
+    if (!thread) throw new Error('no chalk thread');
+    await reddit.submitComment({ id: thread as `t1_${string}`, text: `**u/${who.username}** ${reached}.`, runAs: 'USER' });
+    return c.json<OkResponse>({ type: 'ok', message: 'Your run is in today’s thread.' });
+  } catch (e) {
+    console.error('gauntlet chalk failed', e);
+    await kv.hDel(`fg:${day}:chalk`, [who.userId]);
+    return c.json<ErrorResponse>(fail('Could not post the comment.'), 500);
+  }
+});
+
+
 api.post('/chalk', async (c) => {
   const who = await currentWho();
   if (!who.userId || !context.postId) return c.json<ErrorResponse>(fail('Log in to leave a chalk mark.'), 401);

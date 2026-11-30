@@ -13,6 +13,9 @@
       },
       "game": {
         "entry": "game.html"
+      },
+      "gauntlet": {
+        "entry": "gauntlet.html"
       }
     }
   },
