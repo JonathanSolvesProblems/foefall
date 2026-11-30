@@ -1,4 +1,5 @@
 import { type Enemy, knifePath, MOBS, type Puzzle, type State, type StrikeEvent, type Unit } from '../../shared/engine/rules';
+import { type PointerEvent, useRef } from 'react';
 import { CLASS_ICON, Glyph, MOB_ICON } from './art';
 
 const T = 100;
@@ -22,8 +23,10 @@ export type BoardProps = {
   /** After Strike: a burst on each tile where something fell. */
   bursts?: readonly { id: string; x: number; y: number; hero: boolean }[] | undefined;
   onTile?: ((x: number, y: number) => void) | undefined;
-  /** A mouse over a tile (null when it leaves the board), for the hover tip. Touch screens inspect by tapping instead. */
+  /** A mouse over a tile (null when it leaves the board), for the hover tip. */
   onHover?: ((xy: readonly [number, number] | null) => void) | undefined;
+  /** A finger held on a tile (touch and pen): inspect or preview it without acting. The tap that follows is dropped. */
+  onHold?: ((x: number, y: number) => void) | undefined;
   /** The tile being inspected, outlined, and the monster whose strike tiles stand out while the others dim. */
   inspected?: readonly [number, number] | null | undefined;
   focus?: string | null | undefined;
@@ -61,6 +64,18 @@ export function Board(props: BoardProps) {
   const placed = placeAll(puzzle, state);
   const moveSet = new Set(props.moveTiles.map(([x, y]) => `${x},${y}`));
   const targetSet = new Set(props.targetTiles.map(([x, y]) => `${x},${y}`));
+  // Press and hold: a timer started on touch; if it fires, the hold is reported and the click that ends it is ignored.
+  const hold = useRef<{ timer: number; fired: boolean }>({ timer: 0, fired: false });
+  const startHold = (x: number, y: number, e: PointerEvent) => {
+    if (e.pointerType === 'mouse' || !props.onHold) return;
+    window.clearTimeout(hold.current.timer);
+    hold.current.fired = false;
+    hold.current.timer = window.setTimeout(() => {
+      hold.current.fired = true;
+      props.onHold?.(x, y);
+    }, 420);
+  };
+  const endHold = () => window.clearTimeout(hold.current.timer);
   const thieves = state.units.filter((u): u is Enemy => u.side === 'enemy' && u.mob === 'thief');
 
   const tiles = [];
@@ -330,7 +345,18 @@ export function Board(props: BoardProps) {
               height={T}
               fill="transparent"
               style={{ cursor: actionable ? 'pointer' : 'default' }}
-              onClick={() => props.onTile?.(x, y)}
+              onClick={() => {
+                if (hold.current.fired) {
+                  hold.current.fired = false;
+                  return;
+                }
+                props.onTile?.(x, y);
+              }}
+              onPointerDown={(e) => startHold(x, y, e)}
+              onPointerUp={endHold}
+              onPointerCancel={endHold}
+              onPointerLeave={endHold}
+              onContextMenu={(e) => e.preventDefault()}
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse') props.onHover?.([x, y]);
               }}

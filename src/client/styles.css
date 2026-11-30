@@ -311,6 +311,20 @@ button {
   height: 100%;
   display: block;
   touch-action: manipulation;
+  /* A held finger inspects the tile: no text selection or callout menu on top of it. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Previewing an ability: a dashed gold frame says the board shows what would happen, not what has. */
+.board-wrap.previewing::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px dashed var(--gold-hi);
+  border-radius: 14px;
+  pointer-events: none;
 }
 
 .heroes {

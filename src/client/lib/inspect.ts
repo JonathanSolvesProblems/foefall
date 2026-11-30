@@ -10,7 +10,7 @@ export type Inspect = { text: string; focus: string | null };
 const FACING: Record<Dir, string> = { N: 'up', E: 'right', S: 'down', W: 'left' };
 
 /** The short name the result card uses too: "the Wolf", "2 Boars". */
-const SHORT = { wolf: 'Wolf', boar: 'Boar', thief: 'Thief', acolyte: 'Acolyte' } as const;
+export const SHORT = { wolf: 'Wolf', boar: 'Boar', thief: 'Thief', acolyte: 'Acolyte' } as const;
 
 function struckBy(s: State, strikes: readonly StrikeEvent[], x: number, y: number): string {
   const counts = new Map<string, number>();

@@ -520,8 +520,9 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
           stays lit.
         </p>
         <p className="muted" style={{ fontSize: 14, margin: '0 0 6px' }}>
-          Not sure what something does? Tap a monster, a lamp or a rock (or
-          point at it) to see what it does and light up just its strike.
+          Not sure what something does? Hold a finger on it (or point at it) to
+          see what it does and light up just its strike. Hold a ringed target to
+          see what your hero’s ability would do before you use it.
         </p>
         <h3>Your heroes today</h3>
         <div className="help-grid">

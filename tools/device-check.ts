@@ -4,9 +4,10 @@
 // Needs `npm run local`. Usage: npx tsx tools/device-check.ts
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
-import { playLine as playTaps } from './play';
+import { playLine as playTaps, selectedHero } from './play';
+import { view } from '../src/client/lib/input';
 import { dayNumber } from '../src/shared/engine/generator';
-import { type Action, type Puzzle } from '../src/shared/engine/rules';
+import { type Action, initialState, type Puzzle } from '../src/shared/engine/rules';
 import { solve } from '../src/shared/engine/solver';
 import { trialFor, type SeasonDay } from '../src/shared/game';
 import { findNudge } from '../src/shared/nudge';
@@ -142,6 +143,40 @@ async function run(tag: string, viewport: { width: number; height: number }, dpr
     if (await page.locator('.inspect-ring').count()) findings.push(`${tag}: the tip stays after the mouse leaves the board`);
     // A monster within reach was acted on rather than inspected: take every such action back before going on.
     for (let i = 0; i < 4; i++) await tapButton(page, 'Undo').catch(() => undefined);
+  }
+
+  // Holding a ringed target previews the ability (a player's request): the board shows the result, the hint says what it
+  // does, nothing is committed, and the tap that follows does it. Pointing with a mouse previews too.
+  {
+    const hid = await selectedHero(page, s.puzzle);
+    const target = hid ? view(initialState(s.puzzle), { actions: [], selected: hid, pending: null }).targetTiles[0] : undefined;
+    if (target) {
+      const box = (await page.locator('.board-wrap svg').boundingBox())!;
+      const scale = box.width / (s.puzzle.w * 100 + 8);
+      const px = box.x + (4 + target[0] * 100 + 50) * scale;
+      const py = box.y + (4 + target[1] * 100 + 50) * scale;
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] });
+      await page.waitForTimeout(650);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(250);
+      const hint = (await page.locator('.hint').textContent()) ?? '';
+      if (!(await page.locator('.board-wrap.previewing').count())) findings.push(`${tag}: holding a ringed target shows no preview`);
+      if (!hint.includes('The board shows what happens')) findings.push(`${tag}: the preview hint reads "${hint}"`);
+      if (!(await page.locator('.hint').evaluate((el) => el.scrollHeight <= el.clientHeight + 1))) findings.push(`${tag}: the preview hint overflows`);
+      if (await page.locator('.hero-card.done').count()) findings.push(`${tag}: holding a target used the ability`);
+      await page.screenshot({ path: `${OUT}/${tag}-3c-preview.png` });
+      await page.touchscreen.tap(px, py);
+      await page.waitForTimeout(250);
+      if (await page.locator('.board-wrap.previewing').count()) findings.push(`${tag}: the preview stayed after tapping the target`);
+      if (!(await page.locator('.hero-card.done').count())) findings.push(`${tag}: tapping the previewed target did not use the ability`);
+      await tapButton(page, 'Undo');
+      await page.mouse.move(px, py);
+      await page.waitForTimeout(150);
+      if (!(await page.locator('.board-wrap.previewing').count())) findings.push(`${tag}: pointing at a ringed target shows no preview`);
+      await page.mouse.move(1, 1);
+      await page.waitForTimeout(150);
+    }
   }
 
   // Stuck: three failed strikes offer a nudge, which marks a legal first step and explains it, until that hero acts.

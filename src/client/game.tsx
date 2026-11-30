@@ -15,6 +15,7 @@ import { GauntletIntro, GauntletSheet, GauntletSummary } from './components/Gaun
 import type { GauntletStrikeResponse, GauntletView } from '../shared/gauntlet';
 import { api } from './lib/api';
 import { inspectTile } from './lib/inspect';
+import { previewAction } from './lib/preview';
 import { journey } from './lib/journey';
 import { sfx } from './lib/sfx';
 import { useTrial } from './lib/useTrial';
@@ -158,6 +159,13 @@ function Play(props: {
   const [inspect, setInspect] = useState<readonly [number, number] | null>(null);
   const canInspect = phase === 'plan' && mode !== 'warmup';
   const onHover = (xy: readonly [number, number] | null) => setInspect(canInspect ? xy : null);
+  // A held finger looks without acting: a ringed target previews the ability, anything else shows its tip.
+  const onHold = (x: number, y: number) => {
+    if (!canInspect) return;
+    setIntro(false);
+    setInspect([x, y]);
+    journey.interaction('hold');
+  };
 
   const onTile = (x: number, y: number) => {
     if (phase !== 'plan') return;
@@ -226,14 +234,18 @@ function Play(props: {
     }
   };
 
-  const showState = endState ?? t.display;
+  // Pointing at or holding a ringed target shows the board as it would be after the ability, and its forecast.
+  const preview = canInspect && inspect ? previewAction(t.base, { actions: t.actions, selected: t.selected, pending: t.pending }, inspect[0], inspect[1]) : null;
+  const fc = preview ?? t;
+  const showState = endState ?? preview?.display ?? t.display;
   const planning = phase === 'plan';
   const sel = t.selected ? puzzle.heroes.find((h) => h.id === t.selected) : undefined;
   const enemiesTotal = puzzle.enemies.length;
-  const willFall = t.predicted.fallen.length;
-  const heroesHit = t.predicted.lost.length;
-  const lampsOut = t.outcome.lampsOut;
+  const willFall = fc.predicted.fallen.length;
+  const heroesHit = fc.predicted.lost.length;
+  const lampsOut = fc.outcome.lampsOut;
   const perfect = t.outcome.win;
+  const showPerfect = planning && (preview ? preview.outcome.win : perfect);
 
   let coach: string | null = null;
   if (mode === 'warmup' && planning) {
@@ -264,15 +276,16 @@ function Play(props: {
         ? `${c.ability}: tap a ringed target, or tap the ${c.name} again to ${here ? 'end its turn here' : 'stay there'}.`
         : `Nothing to reach from here. Tap the ${c.name} again to stay, or pick another dot.`
       : t.targetTiles.length > 0
-        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target from here.${allies}`
+        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target.${allies || ' Hold one to see what it does.'}`
         : `${c.name}: walk to a gold dot. ${t.allyTargetsHidden ? `To use ${c.ability} on another hero, tap the ${c.name} first.` : c.blurb}`;
   }
   // A nudge shows until its hero has acted; its words replace the hint unless another hero is selected.
   const nudgeLive = planning && nudge && !t.committed.acted.includes(nudge.hero) ? nudge : null;
   if (nudgeLive && (!sel || sel.id === nudgeLive.hero)) hint = nudgeLive.text;
   // An inspected tile speaks over the hint while it is up; the next tap or the mouse leaving brings the hint back.
-  const inspected = canInspect && inspect ? inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed) : null;
+  const inspected = canInspect && inspect && !preview ? inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed) : null;
   if (inspected) hint = inspected.text;
+  if (preview) hint = preview.text;
 
   const gv = mode === 'gauntlet' ? props.gauntlet?.view : undefined;
   const sub = gv
@@ -330,9 +343,9 @@ function Play(props: {
       {coach ? (
         <div className="coach">{coach}</div>
       ) : (
-        <div className={`forecast${perfect && planning ? ' perfect' : ''}`} aria-live="polite">
-          {perfect && planning ? (
-            <span>Every strike lands true. Press Strike.</span>
+        <div className={`forecast${showPerfect ? ' perfect' : ''}`} aria-live="polite">
+          {showPerfect ? (
+            <span>{preview ? 'Do that and every strike lands true.' : 'Every strike lands true. Press Strike.'}</span>
           ) : (
             <>
               <span className={willFall === enemiesTotal ? 'good' : ''}>
@@ -346,23 +359,24 @@ function Play(props: {
       )}
 
       <div className="board-slot">
-        <div className="board-wrap">
+        <div className={`board-wrap${preview ? ' previewing' : ''}`}>
           <Board
             puzzle={puzzle}
             state={showState}
-            strikes={phase === 'result' || endState ? [] : t.strikes}
-            doomed={planning ? t.doomed : new Set()}
-            danger={planning ? t.danger : new Set()}
+            strikes={phase === 'result' || endState ? [] : fc.strikes}
+            doomed={planning ? fc.doomed : new Set()}
+            danger={planning ? fc.danger : new Set()}
             selected={planning ? t.selected : null}
-            moveTiles={planning ? t.moveTiles : []}
-            targetTiles={planning ? t.targetTiles : []}
+            moveTiles={planning && !preview ? t.moveTiles : []}
+            targetTiles={planning && !preview ? t.targetTiles : []}
             striking={phase === 'striking' && !endState}
             attacking={fx?.attacking}
             hitting={fx?.hitting}
             bursts={fx?.bursts}
             onTile={onTile}
             onHover={onHover}
-            inspected={inspected ? inspect : null}
+            onHold={onHold}
+            inspected={inspected || preview ? inspect : null}
             focus={inspected?.focus}
             nudge={nudgeLive}
             label={`Trial board, ${puzzle.w} by ${puzzle.h}`}
