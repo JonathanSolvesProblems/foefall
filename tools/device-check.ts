@@ -162,8 +162,12 @@ async function run(tag: string, viewport: { width: number; height: number }, dpr
       await page.waitForTimeout(250);
       const hint = (await page.locator('.hint').textContent()) ?? '';
       if (!(await page.locator('.board-wrap.previewing').count())) findings.push(`${tag}: holding a ringed target shows no preview`);
-      if (!hint.includes('The board shows what happens')) findings.push(`${tag}: the preview hint reads "${hint}"`);
-      if (!(await page.locator('.hint').evaluate((el) => el.scrollHeight <= el.clientHeight + 1))) findings.push(`${tag}: the preview hint overflows`);
+      // The forecast box says what the ability does; the line under the board still describes the target itself.
+      const box2 = (await page.locator('.forecast').textContent()) ?? '';
+      if (!box2.includes('Tap it to do it')) findings.push(`${tag}: the forecast box does not explain the preview ("${box2}")`);
+      if (!(await page.locator('.forecast').evaluate((el) => el.scrollHeight <= el.clientHeight + 1))) findings.push(`${tag}: the preview overflows the forecast box`);
+      if (!hint || hint.includes('Tap it to do it')) findings.push(`${tag}: during a preview the hint row does not describe the target ("${hint}")`);
+      if (!(await page.locator('.hint').evaluate((el) => el.scrollHeight <= el.clientHeight + 1))) findings.push(`${tag}: the hint overflows during a preview`);
       if (await page.locator('.hero-card.done').count()) findings.push(`${tag}: holding a target used the ability`);
       await page.screenshot({ path: `${OUT}/${tag}-3c-preview.png` });
       await page.touchscreen.tap(px, py);

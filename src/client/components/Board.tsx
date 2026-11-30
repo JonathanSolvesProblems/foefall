@@ -3,6 +3,9 @@ import { type PointerEvent, useRef } from 'react';
 import { CLASS_ICON, Glyph, MOB_ICON } from './art';
 
 const T = 100;
+/** The pit's broken rim and the boulder's outline, on a 0..100 tile. */
+const PIT = [[8, 14], [22, 6], [44, 10], [62, 5], [84, 9], [94, 24], [92, 46], [96, 66], [90, 86], [70, 94], [48, 90], [26, 95], [10, 86], [6, 62], [9, 38]];
+const BOULDER = [[18, 70], [13, 46], [26, 24], [50, 13], [74, 19], [89, 42], [86, 68], [70, 84], [34, 86]];
 const DIR_ANGLE = { N: -90, E: 0, S: 90, W: 180 } as const;
 
 export type BoardProps = {
@@ -84,17 +87,16 @@ export function Board(props: BoardProps) {
       const t = state.tiles[y * state.w + x];
       const px = x * T;
       const py = y * T;
+      // Terrain has to read as terrain at a glance (a player missed it on a first game, 30 November): the chasm is a
+      // pit with a glowing broken rim, the rock a raised boulder with a shadow. Both are drawn on a 0..100 tile.
+      const at = (pts: number[][]) => pts.map(([a, b]) => `${px + a!},${py + b!}`).join(' ');
       if (t === 'chasm') {
         tiles.push(
           <g key={`t${x},${y}`}>
-            <rect x={px} y={py} width={T} height={T} fill="url(#chasm)" />
-            <path
-              d={`M${px + 18} ${py + 8} L${px + 40} ${py + 38} L${px + 30} ${py + 58} L${px + 58} ${py + 74} L${px + 80} ${py + 94}`}
-              fill="none"
-              stroke="#7a5cc0"
-              strokeOpacity="0.55"
-              strokeWidth="2"
-            />
+            <rect x={px} y={py} width={T} height={T} fill="#060408" />
+            <polygon points={at(PIT)} fill="#3a2a4e" />
+            <polygon points={at(PIT)} fill="url(#chasm)" stroke="#a07fe6" strokeWidth="3" strokeLinejoin="round" strokeOpacity="0.9" />
+            <polygon points={at(PIT.map(([a, b]) => [50 + (a! - 50) * 0.55, 50 + (b! - 50) * 0.55]))} fill="none" stroke="#2c1d42" strokeWidth="2" />
           </g>
         );
       } else {
@@ -114,9 +116,10 @@ export function Board(props: BoardProps) {
         if (t === 'rock') {
           tiles.push(
             <g key={`r${x},${y}`}>
-              <rect x={px + 12} y={py + 16} width={T - 24} height={T - 24} rx="16" fill="#1a141e" opacity="0.6" />
-              <rect x={px + 10} y={py + 10} width={T - 20} height={T - 22} rx="16" fill="url(#rock)" stroke="#5f5368" strokeWidth="2" />
-              <path d={`M${px + 22} ${py + 26} q 20 -8 46 0`} stroke="#8b7d93" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6" />
+              <ellipse cx={px + 50} cy={py + 84} rx="38" ry="9" fill="#000" opacity="0.5" />
+              <polygon points={at(BOULDER)} fill="url(#rock)" stroke="#1c1621" strokeWidth="3.5" strokeLinejoin="round" />
+              <polygon points={at([[26, 24], [50, 13], [74, 19], [63, 36], [37, 38]])} fill="#b3a6ba" opacity="0.45" />
+              <path d={`M${px + 46} ${py + 40} L${px + 52} ${py + 52} L${px + 47} ${py + 62} L${px + 54} ${py + 74}`} stroke="#1c1621" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </g>
           );
         }
@@ -139,13 +142,14 @@ export function Board(props: BoardProps) {
           <rect width="12" height="12" fill="#c8443a" fillOpacity="0.28" />
           <rect width="5" height="12" fill="#ff6a50" fillOpacity="0.55" />
         </pattern>
-        <radialGradient id="chasm" cx="50%" cy="50%" r="70%">
-          <stop offset="0%" stopColor="#1d1230" />
-          <stop offset="100%" stopColor="#050307" />
+        <radialGradient id="chasm" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stopColor="#000" />
+          <stop offset="70%" stopColor="#0b0612" />
+          <stop offset="100%" stopColor="#24163a" />
         </radialGradient>
-        <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#5a4e63" />
-          <stop offset="100%" stopColor="#3a3043" />
+        <linearGradient id="rock" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stopColor="#8d8095" />
+          <stop offset="100%" stopColor="#4a4053" />
         </linearGradient>
         <radialGradient id="lampglow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ffd88a" stopOpacity="0.75" />

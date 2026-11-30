@@ -12,6 +12,15 @@ const FACING: Record<Dir, string> = { N: 'up', E: 'right', S: 'down', W: 'left' 
 /** The short name the result card uses too: "the Wolf", "2 Boars". */
 export const SHORT = { wolf: 'Wolf', boar: 'Boar', thief: 'Thief', acolyte: 'Acolyte' } as const;
 
+/** What each monster does, short enough to share the two-line hint row with its facing and fate (the help sheet has
+ *  the full sentences). */
+const DOES = {
+  wolf: 'Bites the tile it faces.',
+  boar: 'Thorns hit all four sides.',
+  thief: 'Throws a knife down its line.',
+  acolyte: 'Calls fire in a cross 2 tiles ahead.',
+} as const;
+
 function struckBy(s: State, strikes: readonly StrikeEvent[], x: number, y: number): string {
   const counts = new Map<string, number>();
   for (const ev of strikes) {
@@ -37,9 +46,10 @@ export function inspectTile(
   const u = s.units.find((v) => v.x === x && v.y === y);
   if (u?.side === 'enemy') {
     const m = MOBS[u.mob];
-    const fate = doomed.has(u.id) ? 'Falls when you press Strike.' : hit;
+    // Say why it falls: "Falls when you press Strike" alone read as the monster falling by itself (a player, 30 November).
+    const fate = doomed.has(u.id) ? (hit ? `${hit.slice(0, -1)}, so it falls.` : 'Another strike fells it.') : hit;
     return {
-      text: join(`${SHORT[u.mob]}: ${m.blurb}`, m.directional ? `Faces ${FACING[u.dir]}.` : '', u.hp > 1 ? `Takes ${u.hp} hits.` : '', fate),
+      text: join(`${SHORT[u.mob]}: ${DOES[u.mob]}`, m.directional ? `Faces ${FACING[u.dir]}.` : '', u.hp > 1 ? `Takes ${u.hp} hits.` : '', fate),
       focus: u.id,
     };
   }

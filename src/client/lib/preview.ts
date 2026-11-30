@@ -39,5 +39,7 @@ export function previewAction(base: State, i: InputState, x: number, y: number) 
   const u = before.display.units.find((v) => v.x === x && v.y === y);
   const target = !u ? 'tile' : u.side === 'enemy' ? SHORT[u.mob] : CLASSES[u.cls].name;
   const display = view(base, r.next).display;
-  return { display, ...forecastOf(display), text: `${EFFECT[hero.cls](target)} The board shows what happens. Tap it to do it.` };
+  // The label goes in the forecast box, above what it changes; the hint row keeps describing the target itself (a
+  // player could not read a monster's description while the preview spoke over it, 30 November).
+  return { display, ...forecastOf(display), label: `${EFFECT[hero.cls](target)} Tap it to do it.` };
 }

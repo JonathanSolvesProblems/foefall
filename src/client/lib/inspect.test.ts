@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { forecast, initialState } from '../../shared/engine/rules';
+import { forecast, initialState, resolveStrikes, type State } from '../../shared/engine/rules';
 import { trialFor, type SeasonDay } from '../../shared/game';
 import { inspectTile } from './inspect';
+
+/** Monsters the forecast says fall, as the game passes them in. */
+const doomedOf = (s: State) => new Set(resolveStrikes(s).state.fallen.map((f) => f.id));
 
 const season = JSON.parse(readFileSync('src/server/season.json', 'utf8')) as SeasonDay[];
 
@@ -14,7 +17,7 @@ describe('inspect a tile', () => {
       const strikes = forecast(s);
       for (let y = 0; y < s.h; y++) {
         for (let x = 0; x < s.w; x++) {
-          const info = inspectTile(s, strikes, x, y);
+          const info = inspectTile(s, strikes, x, y, doomedOf(s));
           const piece = s.units.some((u) => u.x === x && u.y === y) || s.lamps.some((l) => l.x === x && l.y === y);
           const terrain = s.tiles[y * s.w + x] !== 'floor';
           if (piece || terrain) expect(info, `day ${day} ${x},${y} has no description`).not.toBeNull();
@@ -46,6 +49,9 @@ describe('inspect a tile', () => {
   it('says a monster falls when the forecast says so', () => {
     const s = initialState(trialFor(season, 15).puzzle);
     const boar = s.units.find((u) => u.side === 'enemy' && u.mob === 'boar')!;
-    expect(inspectTile(s, forecast(s), boar.x, boar.y, new Set([boar.id]))?.text).toMatch(/Falls when you press Strike\.$/);
+    const text = inspectTile(s, forecast(s), boar.x, boar.y, new Set([boar.id]))?.text ?? '';
+    // It names the cause, so it never reads as the monster falling by itself.
+    expect(text).toMatch(/(Struck by .+, so it falls|Another strike fells it)\.$/);
+    expect(text).not.toMatch(/Falls when you press Strike/);
   });
 });

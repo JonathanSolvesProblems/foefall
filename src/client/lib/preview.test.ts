@@ -27,9 +27,9 @@ describe('ability preview', () => {
             const tapped = tapInput(base, i, x, y);
             expect(tapped.kind).toBe('act');
             expect(pv!.display).toEqual(view(base, tapped.next).display);
-            // Two lines of 13 px text at 360 px wide hold about 110 characters.
-            expect(pv!.text.length, pv!.text).toBeLessThanOrEqual(110);
-            expect(pv!.text).not.toMatch(/undefined|the tile/);
+            // The label shares the 80 px forecast box with the forecast line: two lines of 14 px text at most.
+            expect(pv!.label.length, pv!.label).toBeLessThanOrEqual(80);
+            expect(pv!.label).not.toMatch(/undefined|the tile/);
             previews++;
           }
         }

@@ -283,9 +283,10 @@ function Play(props: {
   const nudgeLive = planning && nudge && !t.committed.acted.includes(nudge.hero) ? nudge : null;
   if (nudgeLive && (!sel || sel.id === nudgeLive.hero)) hint = nudgeLive.text;
   // An inspected tile speaks over the hint while it is up; the next tap or the mouse leaving brings the hint back.
-  const inspected = canInspect && inspect && !preview ? inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed) : null;
+  // During a preview the tip describes the target only: who strikes it and whether it falls belong to the board as it
+  // is now, and the forecast box already says what changes.
+  const inspected = canInspect && inspect ? (preview ? inspectTile(t.display, [], inspect[0], inspect[1]) : inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed)) : null;
   if (inspected) hint = inspected.text;
-  if (preview) hint = preview.text;
 
   const gv = mode === 'gauntlet' ? props.gauntlet?.view : undefined;
   const sub = gv
@@ -343,9 +344,18 @@ function Play(props: {
       {coach ? (
         <div className="coach">{coach}</div>
       ) : (
-        <div className={`forecast${showPerfect ? ' perfect' : ''}`} aria-live="polite">
+        <div className={`forecast${showPerfect ? ' perfect' : ''}${preview ? ' previewing' : ''}`} aria-live="polite">
+          {preview && <span className="pv-label">{preview.label}</span>}
           {showPerfect ? (
-            <span>{preview ? 'Do that and every strike lands true.' : 'Every strike lands true. Press Strike.'}</span>
+            <span>{preview ? 'Every strike would land true.' : 'Every strike lands true. Press Strike.'}</span>
+          ) : preview ? (
+            <span className="pv-nums">
+              <span className={willFall === enemiesTotal ? 'good' : ''}>
+                {willFall}/{enemiesTotal} monsters fall
+              </span>
+              <span className={heroesHit ? 'bad' : 'good'}>{heroesHit ? `${heroesHit} hero struck` : 'Heroes safe'}</span>
+              {puzzle.lamps.length > 0 && <span className={lampsOut ? 'bad' : 'good'}>{lampsOut ? 'Lamp goes out' : 'Lamp lit'}</span>}
+            </span>
           ) : (
             <>
               <span className={willFall === enemiesTotal ? 'good' : ''}>

@@ -266,6 +266,26 @@ button {
   color: var(--ok);
 }
 
+/* Previewing an ability: what it does on the first line, the forecast after it on the second. */
+.forecast.previewing {
+  flex-direction: column;
+  gap: 4px;
+  border-style: dashed;
+  border-color: var(--gold-lo);
+}
+
+.forecast .pv-label {
+  color: var(--gold-hi);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.forecast .pv-nums {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
 .forecast.perfect {
   border-color: var(--gold-lo);
   color: var(--gold-hi);
