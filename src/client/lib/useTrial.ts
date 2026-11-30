@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { forecast, initialState, outcomeOf, type Puzzle, resolveStrikes } from '../../shared/engine/rules';
-import { type InputState, tapInput, view, waitInput } from './input';
+import { type InputState, strikeInput, tapInput, view, waitInput } from './input';
 
 /** The trial being planned: the actions so far, the selected hero and where it is about to stand. Rules in input.ts. */
 export function useTrial(puzzle: Puzzle) {
@@ -39,6 +39,9 @@ export function useTrial(puzzle: Puzzle) {
   // Picking a hero (its card, or a nudge) drops any half-made move, which belonged to the hero picked before.
   const setSelected = useCallback((id: string | null) => setInput((i) => ({ ...i, selected: id, pending: null })), []);
   const wait = useCallback(() => setInput((i) => waitInput(base, i)), [base]);
+  // What Strike plays: the actions plus a half-made walk, ended where the hero stands (the forecast already shows it).
+  const turn = useMemo(() => strikeInput(base, input).actions, [base, input]);
+  const commitTurn = useCallback(() => setInput((i) => strikeInput(base, i)), [base]);
   const undo = useCallback(
     () =>
       setInput((i) => {
@@ -54,6 +57,8 @@ export function useTrial(puzzle: Puzzle) {
   return {
     base,
     actions: input.actions,
+    turn,
+    commitTurn,
     committed,
     display,
     strikes,

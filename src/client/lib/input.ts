@@ -87,6 +87,14 @@ export function waitInput(base: State, i: InputState): InputState {
 }
 
 /**
+ * The input as Strike plays it: a hero who has walked but not ended its turn ends it where it stands. The forecast is
+ * drawn from that walk, so Strike must play it too; dropping it struck the hero on the tile it walked away from.
+ */
+export function strikeInput(base: State, i: InputState): InputState {
+  return i.pending ? waitInput(base, i) : i;
+}
+
+/**
  * The taps a player makes for one action, given who is selected now: pick the hero if needed, walk if it walks, and
  * use the ability (staying first when the target is another hero who has not acted) or end its turn. Test harnesses
  * play winning lines with this, so a way the controls cannot enter fails a test instead of going unnoticed.

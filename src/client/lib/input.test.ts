@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { initialState, outcomeOf, resolveStrikes, type Puzzle } from '../../shared/engine/rules';
+import { initialState, outcomeOf, playTurn, resolveStrikes, type Puzzle } from '../../shared/engine/rules';
 import { solve } from '../../shared/engine/solver';
 import { trialFor, type SeasonDay } from '../../shared/game';
-import { committedOf, type InputState, tapInput, tapsFor, view, waitInput } from './input';
+import { committedOf, type InputState, strikeInput, tapInput, tapsFor, view, waitInput } from './input';
 
 const season = JSON.parse(readFileSync('src/server/season.json', 'utf8')) as SeasonDay[];
 
@@ -27,6 +27,36 @@ describe('board input', () => {
       for (const w of solve(p).ways) expect(playByTaps(p, w.line).win, `day ${day}, way ${w.key}`).toBe(true);
     }
   }, 120_000);
+
+  it('Strike plays the turn the forecast shows, even when a hero has walked but not ended its turn', () => {
+    // Every first walk of every hero on every trial: the forecast (drawn from the board with the walk on it) and the
+    // turn Strike plays must end the same way. Before the fix, Strike dropped the walk and struck the hero where it
+    // had stood, so the loss card said "A hero fell" under a forecast that read "Heroes safe".
+    let walks = 0;
+    for (let day = 1; day <= season.length; day++) {
+      const p = trialFor(season, day).puzzle;
+      const base = initialState(p);
+      for (const h of p.heroes) {
+        const start: InputState = { actions: [], selected: h.id, pending: null };
+        for (const [x, y] of view(base, start).moveTiles) {
+          const walked = tapInput(base, start, x, y).next;
+          expect(walked.pending).toEqual([x, y]);
+          const forecast = outcomeOf(resolveStrikes(view(base, walked).display).state);
+          const struck = playTurn(p, strikeInput(base, walked).actions);
+          expect(struck, `day ${day}: ${h.id} walking to ${x},${y} is not a legal turn`).not.toBeNull();
+          expect(struck!.outcome, `day ${day}: ${h.id} walked to ${x},${y}`).toEqual(forecast);
+          walks++;
+        }
+      }
+    }
+    expect(walks).toBeGreaterThan(1000);
+  }, 120_000);
+
+  it('a turn with no half-made walk is played as it stands', () => {
+    const p = trialFor(season, 15).puzzle;
+    const i: InputState = { actions: [], selected: p.heroes[0]!.id, pending: null };
+    expect(strikeInput(initialState(p), i)).toBe(i);
+  });
 
   // Day 15: a Hexweaver at (1,0), a Reaver at (2,1) within its swap range.
   const p = trialFor(season, 15).puzzle;

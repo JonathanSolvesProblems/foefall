@@ -74,10 +74,13 @@ function Play(props: {
 
   const strike = async () => {
     if (phase !== 'plan') return;
-    const played = playTurn(puzzle, t.actions);
+    // The turn the forecast shows, including a hero who walked but did not end its turn.
+    const actions = t.turn;
+    const played = playTurn(puzzle, actions);
     if (!played) return;
+    t.commitTurn();
     journey.start();
-    journey.interaction('strike', `${t.actions.length}`);
+    journey.interaction('strike', `${actions.length}`);
     setIntro(false); // the opening line has done its job once a turn is played
     setFx({
       attacking: new Set(played.events.map((e) => e.attacker)),
@@ -86,7 +89,7 @@ function Play(props: {
     });
     setPhase('striking');
     sfx.strike();
-    const req = mode === 'daily' ? api.attempt(t.actions).catch((e: Error) => (props.toast(e.message), null)) : Promise.resolve(null);
+    const req = mode === 'daily' ? api.attempt(actions).catch((e: Error) => (props.toast(e.message), null)) : Promise.resolve(null);
     await sleep(820);
     const before = new Set([...t.committed.fallen.map((f) => f.id), ...t.committed.lost.map((l) => l.id)]);
     setFx({
