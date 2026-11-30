@@ -62,7 +62,7 @@ A playtest on a real phone showed that tapping your second hero, with the first 
 
 ### Built from player feedback
 
-The day after launch u/HitcherUK asked: "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." It shipped that night. Point at anything with a mouse, or tap a monster, lamp or rock on a phone, and the line under the board says what it is, which way it faces and who strikes that tile, while that monster's own strike lights up and the others dim. A playtest the same evening also caught a hero's walk being dropped when Strike was pressed before ending the turn; that was fixed, with a test that walks every hero to every tile of all 120 trials and checks the forecast against the result.
+The day after launch u/HitcherUK asked: "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." It shipped that night. Point at anything with a mouse, or tap a monster, lamp or rock on a phone, and the line under the board says what it is, which way it faces and who strikes that tile, while that monster's own strike lights up and the others dim. The next morning u/SurprisingJack, who had played every trial so far, wrote: "I wish there was also a progression mode. I just love rogue likes so much." That became the Gauntlet the same day: a daily run of six trials climbing from the New Moon to the Broken Moon, three lives, one run each, with a board of the deepest runs and a chalk mark for the result. A playtest the same evening also caught a hero's walk being dropped when Strike was pressed before ending the turn; that was fixed, with a test that walks every hero to every tile of all 120 trials and checks the forecast against the result.
 
 ### What I learned
 
@@ -85,7 +85,7 @@ The prize asks for the best daily game built on a developer's existing IP. Foefa
 Delightful UX: a one-move warm-up, a live forecast on every tap, free undo, and a nudge after three misses; it fits the post on phone and desktop.
 Polish: 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules.
 Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
-Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, and a Sunday community pick of the best player-built trial.
+Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet run, and a Sunday community pick of the best player-built trial.
 ```
 
 ## Built with
