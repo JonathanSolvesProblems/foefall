@@ -557,6 +557,12 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
           Shoved or dragged over a chasm, it falls. Monsters with two red pips
           need two hits. Undo is free; only Strike counts as a try.
         </p>
+        <h3>Shaped by players</h3>
+        <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+          The hover tips, the Gauntlet, the ability preview and the clearer board
+          came from players’ notes in the first days. Thank you u/HitcherUK,
+          u/SurprisingJack, u/Taek-D, u/Cloudy_Customer and u/star75legacy.
+        </p>
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn primary" onClick={props.onClose}>
             Back to the trial
