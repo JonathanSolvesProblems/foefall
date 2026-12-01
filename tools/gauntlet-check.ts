@@ -80,6 +80,14 @@ for (let f = 0; f < g.floors.length; f++) {
   const now = (await page.locator('.topbar .sub').textContent()) ?? '';
   if (!now.includes(`floor ${f + 1} of 6`)) findings.push(`expected floor ${f + 1}, top bar says "${now}"`);
   await playLine(page, p, solve(p).ways[0]!.line, (x, y) => tapTile(page, p, x, y));
+  // The Gauntlet gives no forecast: with a winning line on the board, nothing may say so before Strike.
+  if (f === 0) {
+    const fc = (await page.locator('.forecast').textContent()) ?? '';
+    if (!fc.includes('No forecast')) findings.push(`the Gauntlet shows a forecast ("${fc}")`);
+    if (await page.locator('.btn.primary.ready').count()) findings.push('the Strike button glows ready in the Gauntlet');
+    if (await page.locator('.forecast.perfect').count()) findings.push('the Gauntlet says every strike lands true');
+    await page.screenshot({ path: `${OUT}/3b-no-forecast.png` });
+  }
   const title = await strikeAndWait(page);
   const want = f === g.floors.length - 1 ? 'The Gauntlet falls' : `Floor ${f + 1} cleared`;
   if (title !== want) findings.push(`floor ${f + 1}: sheet says "${title}", expected "${want}"`);

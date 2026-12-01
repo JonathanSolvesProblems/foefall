@@ -52,8 +52,9 @@ export function GauntletIntro(props: { view: GauntletView; onBegin: () => void; 
         <Moon size={64} />
         <h2 className="wordmark">The Gauntlet</h2>
         <p className="lede">
-          Six trials in a row, climbing from the New Moon to the Broken Moon. A failed Strike costs one of your three
-          lives and you try that floor again. Everyone runs the same six today, and you get one run.
+          Six trials in a row, climbing from the New Moon to the Broken Moon. There is no forecast here: you see where
+          every monster strikes, but you read the outcome yourself. A failed Strike costs one of your three lives and
+          you try that floor again. Everyone runs the same six today, and you get one run.
         </p>
         <FloorTrack view={view} />
         <div className="row" style={{ marginTop: 14 }}>

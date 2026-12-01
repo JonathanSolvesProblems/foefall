@@ -245,7 +245,10 @@ function Play(props: {
   const heroesHit = fc.predicted.lost.length;
   const lampsOut = fc.outcome.lampsOut;
   const perfect = t.outcome.win;
-  const showPerfect = planning && (preview ? preview.outcome.win : perfect);
+  // The Gauntlet is the hard mode (players asked for something more punishing, 30 November and 1 December): the strike
+  // tiles still show, but not the outcome. No counts, no falling or danger badges, no glowing Strike button.
+  const blind = mode === 'gauntlet';
+  const showPerfect = planning && !blind && (preview ? preview.outcome.win : perfect);
 
   let coach: string | null = null;
   if (mode === 'warmup' && planning) {
@@ -285,7 +288,7 @@ function Play(props: {
   // An inspected tile speaks over the hint while it is up; the next tap or the mouse leaving brings the hint back.
   // During a preview the tip describes the target only: who strikes it and whether it falls belong to the board as it
   // is now, and the forecast box already says what changes.
-  const inspected = canInspect && inspect ? (preview ? inspectTile(t.display, [], inspect[0], inspect[1]) : inspectTile(t.display, t.strikes, inspect[0], inspect[1], t.doomed)) : null;
+  const inspected = canInspect && inspect ? (preview ? inspectTile(t.display, [], inspect[0], inspect[1]) : inspectTile(t.display, t.strikes, inspect[0], inspect[1], blind ? undefined : t.doomed)) : null;
   if (inspected) hint = inspected.text;
 
   const gv = mode === 'gauntlet' ? props.gauntlet?.view : undefined;
@@ -346,7 +349,9 @@ function Play(props: {
       ) : (
         <div className={`forecast${showPerfect ? ' perfect' : ''}${preview ? ' previewing' : ''}`} aria-live="polite">
           {preview && <span className="pv-label">{preview.label}</span>}
-          {showPerfect ? (
+          {blind ? (
+            <span className="muted">No forecast in the Gauntlet. Read the red tiles and trust your plan.</span>
+          ) : showPerfect ? (
             <span>{preview ? 'Every strike would land true.' : 'Every strike lands true. Press Strike.'}</span>
           ) : preview ? (
             <span className="pv-nums">
@@ -374,8 +379,8 @@ function Play(props: {
             puzzle={puzzle}
             state={showState}
             strikes={phase === 'result' || endState ? [] : fc.strikes}
-            doomed={planning ? fc.doomed : new Set()}
-            danger={planning ? fc.danger : new Set()}
+            doomed={planning && !blind ? fc.doomed : new Set()}
+            danger={planning && !blind ? fc.danger : new Set()}
             selected={planning ? t.selected : null}
             moveTiles={planning && !preview ? t.moveTiles : []}
             targetTiles={planning && !preview ? t.targetTiles : []}
@@ -429,7 +434,7 @@ function Play(props: {
         <button className="btn" disabled={!planning || !sel || t.committed.acted.includes(sel.id)} onClick={t.wait}>
           Wait
         </button>
-        <button className={`btn primary${perfect && planning ? ' ready' : ''}`} disabled={!planning} onClick={strike}>
+        <button className={`btn primary${perfect && planning && !blind ? ' ready' : ''}`} disabled={!planning} onClick={strike}>
           Strike
         </button>
       </div>

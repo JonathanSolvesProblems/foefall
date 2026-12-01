@@ -433,7 +433,7 @@ export function ResultSheet(p: ResultProps) {
           <>
             <h3>Today’s Gauntlet</h3>
             <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
-              Six trials in a row, from the New Moon to the Broken Moon. Three lives, one run a day.
+              Six trials in a row, from the New Moon to the Broken Moon, with no forecast. Three lives, one run a day.
             </p>
             <div className="row">
               <button className="btn" onClick={p.onGauntlet}>
