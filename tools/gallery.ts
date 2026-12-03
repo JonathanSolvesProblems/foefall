@@ -1,4 +1,4 @@
-// Devpost gallery: eight 3:2 slides in the demo video's order, each a headline, a badge naming where the picture comes
+// Devpost gallery: 3:2 slides in the demo video's order, each a headline, a badge naming where the picture comes
 // from, the capture itself, and one caption (140 characters at most, asserted here and only printed here). Captures from
 // the Reddit app come from the phone (PHONE below); the week of boards and the trial builder are captured fresh from the
 // local preview, which runs the shipped code. Re-run after re-shooting on r/Foefall and every slide re-renders.
@@ -29,12 +29,13 @@ type Slide = {
   headline: string;
   sub: string;
   caption: string;
-  kind: 'phone' | 'pair' | 'week';
+  kind: 'phone' | 'pair' | 'stack' | 'week';
   images: Img[];
 };
 
 // Android status and navigation bars, in source pixels: cut so the frame shows the Reddit app only.
 const APP = { top: 100, bottom: 125 };
+const EVIDENCE = 'broll/evidence'; // players' comments, as Jonathan saved them from r/IntoTheBreach
 
 const SLIDES: Slide[] = [
   {
@@ -75,6 +76,18 @@ const SLIDES: Slide[] = [
     images: [{ file: `${PHONE}/shot-f07-ready.png`, badge: 'r/Foefall, Reddit app', crop: APP }],
   },
   {
+    name: 'hold',
+    headline: 'Hold to see it first',
+    sub: 'Hold any monster to light up its strike and say what fells it. Hold a target to see what your hero’s move does before you make it.',
+    caption: 'In the Reddit app: holding the Thief says the Boar and the Acolyte fell it. Holding the Boar previews the Hexweaver’s swap first.',
+    kind: 'pair',
+    // Trial #19 on 2 December, v0.0.19: nothing is committed by a hold.
+    images: [
+      { file: `${PHONE}/shot-r14.png`, badge: 'Hold a monster', crop: APP },
+      { file: `${PHONE}/shot-g-preview.png`, badge: 'Hold a target', crop: APP },
+    ],
+  },
+  {
     name: 'first',
     headline: 'First to find it',
     sub: 'Most trials can be won more than one way. The first redditor to find each way gets their name and avatar on it.',
@@ -97,6 +110,28 @@ const SLIDES: Slide[] = [
     caption: 'A chalk mark in the day’s thread: the player’s name, nation, try count and ways found, under the pinned comment, with no spoiler.',
     kind: 'phone',
     images: [{ file: `${PHONE}/shot-f11-thread.png`, badge: 'r/Foefall, Reddit app', crop: { top: 720, bottom: 280 } }],
+  },
+  {
+    name: 'players',
+    headline: 'Built with its players',
+    sub: 'I shared it on r/IntoTheBreach. Players asked for hover tips, a harder mode, a clearer board and an ability preview. Each shipped that day.',
+    caption: 'Requests on r/IntoTheBreach, shipped the same day: hover tips for u/HitcherUK, then the Gauntlet for u/SurprisingJack.',
+    kind: 'stack',
+    images: [
+      { file: `${EVIDENCE}/2026-11-30-hover-tips-request-and-reply.png`, badge: 'r/IntoTheBreach, 30 November', rect: { x: 20, y: 118, w: 830, h: 330 } },
+      { file: `${EVIDENCE}/2026-11-30-thread-surprisingjack-full.png`, badge: 'r/IntoTheBreach, 30 November', rect: { x: 0, y: 0, w: 960, h: 300 } },
+    ],
+  },
+  {
+    name: 'gauntlet',
+    headline: 'The Gauntlet: six in a row',
+    sub: 'For players who want more: six trials climbing the moon, three lives, one run a day, and no forecast, so you read every strike yourself.',
+    caption: 'The daily Gauntlet: six floors from the New Moon to the Broken Moon, three lives, one run a day, and no forecast to lean on.',
+    kind: 'pair',
+    images: [
+      { file: `${PHONE}/shot-r16.png`, badge: 'r/Foefall, Reddit app', crop: APP },
+      { file: 'tools/shots/gauntlet/3b-no-forecast.png', badge: 'Floor 1, no forecast' },
+    ],
   },
   {
     name: 'nudge',
@@ -247,6 +282,10 @@ async function slideHtml(page: Page, s: Slide, n: number): Promise<string> {
   if (s.kind === 'phone') art = phone(s.images[0]!, 820, await imageSize(page, s.images[0]!.file));
   else if (s.kind === 'pair' && s.name === 'port') {
     art = `<div class="pair">${wide(s.images[0]!, 520, await imageSize(page, s.images[0]!.file))}${phone(s.images[1]!, 780, await imageSize(page, s.images[1]!.file))}</div>`;
+  } else if (s.kind === 'stack') {
+    const parts: string[] = [];
+    for (const im of s.images) parts.push(wide(im, 760, await imageSize(page, im.file)));
+    art = `<div class="stack">${parts.join('')}</div>`;
   } else if (s.kind === 'pair') {
     const a = await imageSize(page, s.images[0]!.file);
     art = `<div class="pair">${phone(s.images[0]!, 660, a)}${phone(s.images[1]!, 660, await imageSize(page, s.images[1]!.file))}</div>`;
@@ -280,6 +319,7 @@ async function slideHtml(page: Page, s: Slide, n: number): Promise<string> {
   .frame img { display: block; max-width: none; }
   .badge { padding: 5px 15px; border-radius: 999px; font-size: 19px; font-weight: 700; color: #1a1208; background: #e8c77e; }
   .pair { display: flex; align-items: center; gap: 28px; flex: none; }
+  .stack { display: flex; flex-direction: column; gap: 26px; flex: none; }
   .weekrow { display: flex; gap: 18px; justify-content: center; }
   .day { width: 186px; text-align: center; }
   .day img { width: 186px; height: 186px; display: block; border-radius: 10px; }

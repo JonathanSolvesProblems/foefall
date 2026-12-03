@@ -561,7 +561,7 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>
           The hover tips, the Gauntlet, the ability preview and the clearer board
           came from players’ notes in the first days. Thank you u/HitcherUK,
-          u/SurprisingJack, u/Taek-D, u/Cloudy_Customer and u/star75legacy.
+          u/SurprisingJack, u/Taek-D, u/Cloudy_Customer, u/megaglacial and u/star75legacy.
         </p>
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn primary" onClick={props.onClose}>
