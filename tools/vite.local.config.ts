@@ -3,11 +3,15 @@
 //   user  the username (omit for a logged-out player)
 //   day   which season day this "post" shows (default: today)
 //   new=1 forget this player first, so the warm-up shows
+//   gday  (gauntlet.html) which day's Gauntlet run to show (default: today)
+// LOCAL_SUB names the stand-in subreddit (default forewarned_dev, the test subreddit).
 import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
+
+const SUB = process.env.LOCAL_SUB ?? 'forewarned_dev';
 
 function mockApi(): Plugin {
   let kv: unknown = null;
@@ -54,7 +58,7 @@ function mockApi(): Plugin {
         if (path.startsWith('/api/telemetry/')) return send(200, { receipt: { status: 'LOCAL', message: 'local' } });
         if (path === '/api/init') {
           if (ref.searchParams.get('new') === '1' && who.userId) await store.hSet(`fw:u:${who.userId}`, { seen: '0' });
-          const res = await game.loadInit(store, season, { day, today, who, forge, subreddit: 'forewarned_dev', postId: 'local' });
+          const res = await game.loadInit(store, season, { day, today, who, forge, subreddit: SUB, postId: 'local' });
           if (res.forge && ref.searchParams.get('pick') === '1') res.forge = { ...res.forge, pick: true };
           if (!res.isToday) res.todayUrl = `/splash.html?user=${encodeURIComponent(ref.searchParams.get('user') ?? '')}&day=${today}`;
           return send(200, res);
@@ -65,7 +69,7 @@ function mockApi(): Plugin {
         }
         if (path === '/api/nation' && who.userId) {
           await game.setNation(store, who.userId, body.nation as never);
-          return send(200, await game.loadInit(store, season, { day, today, who, forge, subreddit: 'forewarned_dev', postId: 'local' }));
+          return send(200, await game.loadInit(store, season, { day, today, who, forge, subreddit: SUB, postId: 'local' }));
         }
         if (path === '/api/seen' && who.userId) {
           await game.markSeen(store, who.userId);
@@ -82,7 +86,7 @@ function mockApi(): Plugin {
         if (path === '/api/chalk') {
           // Same rule as the server: one chalk mark per trial, and one more per newly found way. No comment is posted.
           if (!who.userId) return send(401, { type: 'error', message: 'Log in to leave a chalk mark.' });
-          const init = await game.loadInit(store, season, { day, today, who, forge, subreddit: 'forewarned_dev', postId: 'local' });
+          const init = await game.loadInit(store, season, { day, today, who, forge, subreddit: SUB, postId: 'local' });
           if (!init.me.solved) return send(400, { type: 'error', message: 'Clear the trial first.' });
           const taken = { type: 'error', message: 'Your chalk mark is already in the thread. Find another way to leave a new one.' };
           if (init.me.chalked >= init.me.ways.length) return send(409, taken);
@@ -92,10 +96,12 @@ function mockApi(): Plugin {
         if (path.startsWith('/api/gauntlet')) {
           const gm = (await server.ssrLoadModule(resolve('src/shared/gauntlet.ts'))) as typeof import('../src/shared/gauntlet');
           const all = JSON.parse(readFileSync(resolve('src/server/gauntlet.json'), 'utf8'));
-          if (path === '/api/gauntlet') return send(200, await gm.loadGauntlet(store, all, { day: today, who }));
+          // gday picks a past day's run (for footage that spoils nothing current); the default is today, as on Reddit.
+          const gday = Number(ref.searchParams.get('gday') ?? today);
+          if (path === '/api/gauntlet') return send(200, await gm.loadGauntlet(store, all, { day: gday, who }));
           if (path === '/api/gauntlet/strike') {
             const r = await gm.recordGauntletStrike(store, all, {
-              day: today,
+              day: gday,
               who,
               actions: body.actions as never,
               floor: Number(body.floor),
@@ -107,13 +113,13 @@ function mockApi(): Plugin {
           if (path === '/api/gauntlet/chalk') {
             // Same rule as the server, one per player per day; no comment is posted.
             if (!who.userId) return send(401, { type: 'error', message: 'Log in to leave a chalk mark.' });
-            const run = await gm.loadGauntlet(store, all, { day: today, who });
+            const run = await gm.loadGauntlet(store, all, { day: gday, who });
             if (!run.over) return send(400, { type: 'error', message: 'Finish the run first.' });
-            if (!(await store.hSetNX(`fg:${today}:chalk`, who.userId, '1'))) return send(409, { type: 'error', message: 'Your run is already in the thread.' });
+            if (!(await store.hSetNX(`fg:${gday}:chalk`, who.userId, '1'))) return send(409, { type: 'error', message: 'Your run is already in the thread.' });
             return send(200, { type: 'ok', message: 'Your run is in today’s thread.' });
           }
         }
-        if (path === '/api/subscribe') return send(200, { type: 'ok', message: 'Joined r/forewarned_dev.' });
+        if (path === '/api/subscribe') return send(200, { type: 'ok', message: `Joined r/${SUB}.` });
         return send(404, { type: 'error', message: 'not found' });
         } catch (e) {
           console.error('[mock api]', e);
