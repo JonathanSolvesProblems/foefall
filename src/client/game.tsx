@@ -159,12 +159,16 @@ function Play(props: {
   const [inspect, setInspect] = useState<readonly [number, number] | null>(null);
   const canInspect = phase === 'plan' && mode !== 'warmup';
   const onHover = (xy: readonly [number, number] | null) => setInspect(canInspect ? xy : null);
-  // A held finger looks without acting: a ringed target previews the ability, anything else shows its tip.
-  const onHold = (x: number, y: number) => {
-    if (!canInspect) return;
+  // A held finger looks without acting: a ringed target previews the ability, anything else shows its tip. It reports
+  // whether it showed anything; a hold that shows nothing (the warm-up, an empty tile) lets the tap through as a tap.
+  const onHold = (x: number, y: number): boolean => {
+    if (!canInspect) return false;
+    const shows = !!previewAction(t.base, { actions: t.actions, selected: t.selected, pending: t.pending }, x, y) || !!inspectTile(t.display, t.strikes, x, y);
+    if (!shows) return false;
     setIntro(false);
     setInspect([x, y]);
     journey.interaction('hold');
+    return true;
   };
 
   const onTile = (x: number, y: number) => {
@@ -485,17 +489,38 @@ function Play(props: {
  */
 function GauntletRun(props: { data: InitResponse; toast: (m: string) => void; onExit: () => void }) {
   const [view, setView] = useState<GauntletView | null>(null);
-  const [started, setStarted] = useState(false);
+  // The day whose intro the player went past: a run reopened on a new day shows that day's intro again.
+  const [startedDay, setStartedDay] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [chalked, setChalked] = useState(false);
+  // Bumped when a strike could not be saved and the run is reopened, so the board starts over from the plan.
+  const [reloads, setReloads] = useState(0);
+  // A view for the floor already on screen keeps the puzzle Play has, so "Adjust moves" keeps the selected hero.
+  const show = useCallback(
+    (next: GauntletView) =>
+      setView((prev) => (prev?.puzzle && next.puzzle && prev.day === next.day && prev.floor === next.floor ? { ...next, puzzle: prev.puzzle } : next)),
+    []
+  );
   const load = useCallback(() => {
     setErr(null);
     api
       .gauntlet()
-      .then(setView)
+      .then(show)
       .catch((e: Error) => setErr(e.message));
-  }, []);
+  }, [show]);
+  // After a strike that was not saved. The server keeps nothing for a logged-out run, so on the same day that run
+  // carries on from where it stands here; a signed-in run is read back from the server.
+  const reopen = (cur: GauntletView) => {
+    api
+      .gauntlet()
+      .then((next) => {
+        if (!cur.saved && next.day === cur.day) setView({ ...cur });
+        else show(next);
+        setReloads((n) => n + 1);
+      })
+      .catch((e: Error) => setErr(e.message));
+  };
   useEffect(() => {
     // The first load sets state only when the request settles (load() also clears an error, for the retry button).
     api
@@ -539,11 +564,11 @@ function GauntletRun(props: { data: InitResponse; toast: (m: string) => void; on
     };
     return <GauntletSummary view={view} onChalk={chalk} chalked={chalked} busy={busy} onExit={props.onExit} />;
   }
-  if (!started || !view.puzzle) return <GauntletIntro view={view} onBegin={() => setStarted(true)} onExit={props.onExit} />;
+  if (startedDay !== view.day || !view.puzzle) return <GauntletIntro view={view} onBegin={() => setStartedDay(view.day)} onExit={props.onExit} />;
   const v = view;
   return (
     <Play
-      key={`gauntlet-${v.floor}`}
+      key={`gauntlet-${v.day}-${v.floor}-${reloads}`}
       data={null}
       puzzle={v.puzzle!}
       mode="gauntlet"
@@ -554,10 +579,10 @@ function GauntletRun(props: { data: InitResponse; toast: (m: string) => void; on
         view: v,
         onStrike: (actions) =>
           api
-            .gauntletStrike({ actions, floor: v.floor, guest: v.saved ? undefined : { floor: v.floor, lives: v.lives } })
+            .gauntletStrike({ actions, floor: v.floor, day: v.day, guest: v.saved ? undefined : { floor: v.floor, lives: v.lives } })
             .catch((e: Error) => (props.toast(e.message), null)),
-        onView: setView,
-        onReload: load,
+        onView: show,
+        onReload: () => reopen(v),
       }}
     />
   );

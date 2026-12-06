@@ -38,7 +38,8 @@ export type GauntletView = {
   runs: number;
 };
 
-export type GauntletStrikeRequest = { actions: Action[]; floor: number; guest?: Run | undefined };
+/** `day` is the day the client's run belongs to, so a strike sent after midnight UTC is not applied to the new day. */
+export type GauntletStrikeRequest = { actions: Action[]; floor: number; day?: number | undefined; guest?: Run | undefined };
 export type GauntletStrikeResponse = { type: 'gauntlet-strike'; win: boolean; wayKey: string; view: GauntletView };
 
 const K = {
@@ -116,8 +117,12 @@ export async function loadGauntlet(kv: KV, all: readonly GauntletDay[], opts: { 
 export async function recordGauntletStrike(
   kv: KV,
   all: readonly GauntletDay[],
-  opts: { day: number; who: Who; actions: Action[]; floor: number; guest?: Run | undefined; nowMs: number }
+  opts: { day: number; who: Who; actions: Action[]; floor: number; clientDay?: number | undefined; guest?: Run | undefined; nowMs: number }
 ): Promise<GauntletStrikeResponse | { type: 'error'; message: string }> {
+  // A run opened before midnight UTC and struck after it: refuse, rather than play its moves on the new day's floors.
+  if (opts.clientDay !== undefined && opts.clientDay !== opts.day) {
+    return { type: 'error', message: 'A new day’s Gauntlet has opened. Reopen the Gauntlet to start it.' };
+  }
   const g = gauntletFor(all, opts.day);
   const userId = opts.who.userId;
   const r = userId ? await loadRun(kv, g, opts.day, userId) : cleanRun(g, opts.guest);
@@ -136,6 +141,7 @@ export async function recordGauntletStrike(
     await kv.zAdd(K.board(opts.day), { member: opts.who.username, score: boardScore(next, secondsIntoDay) });
     await kv.expire(K.board(opts.day), RETENTION_SECONDS);
     if (next.floor >= g.floors.length) await kv.hIncrBy(K.stats(opts.day), 'perfect', 1);
+    if (fresh || next.floor >= g.floors.length) await kv.expire(K.stats(opts.day), RETENTION_SECONDS);
   }
   return { type: 'gauntlet-strike', win: played.outcome.win, wayKey: played.outcome.wayKey, view: await view(kv, g, opts.day, next, !!userId) };
 }

@@ -122,15 +122,21 @@ api.get('/gauntlet', async (c) => {
 api.post('/gauntlet/strike', async (c) => {
   const body = await c.req.json<GauntletStrikeRequest>().catch(() => null);
   if (!body || !Array.isArray(body.actions) || typeof body.floor !== 'number') return c.json<ErrorResponse>(fail('Missing actions.'), 400);
-  const res = await recordGauntletStrike(kv, gauntlets, {
-    day: today(),
-    who: await currentWho(),
-    actions: body.actions,
-    floor: body.floor,
-    guest: body.guest,
-    nowMs: Date.now(),
-  });
-  return c.json(res, res.type === 'error' ? 400 : 200);
+  try {
+    const res = await recordGauntletStrike(kv, gauntlets, {
+      day: today(),
+      who: await currentWho(),
+      actions: body.actions,
+      floor: body.floor,
+      clientDay: typeof body.day === 'number' ? body.day : undefined,
+      guest: body.guest,
+      nowMs: Date.now(),
+    });
+    return c.json(res, res.type === 'error' ? 400 : 200);
+  } catch (e) {
+    console.error('gauntlet strike failed', e);
+    return c.json<ErrorResponse>(fail('Could not record that strike.'), 500);
+  }
 });
 
 /** A finished run's chalk mark, in today's trial thread: one per player per day, from a button they press. */

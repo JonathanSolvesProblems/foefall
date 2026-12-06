@@ -80,6 +80,18 @@ describe('the Gauntlet', () => {
     expect((await loadGauntlet(kv, all, { day: 16, who: guest })).board).toEqual([]);
   });
 
+  it('refuses a strike from yesterday’s run (opened before midnight UTC, struck after), and keeps nothing for it', async () => {
+    const kv = memoryKV();
+    const late = await recordGauntletStrike(kv, all, { day: 17, who: ana, actions: [], floor: 0, clientDay: 16, nowMs: 0 });
+    expect(late).toMatchObject({ type: 'error' });
+    expect(await loadGauntlet(kv, all, { day: 17, who: ana })).toMatchObject({ floor: 0, lives: GAUNTLET_LIVES, runs: 0 });
+    // The same strike on its own day counts as usual.
+    expect(await recordGauntletStrike(kv, all, { day: 17, who: ana, actions: [], floor: 0, clientDay: 17, nowMs: 0 })).toMatchObject({
+      type: 'gauntlet-strike',
+      view: { lives: GAUNTLET_LIVES - 1, runs: 1 },
+    });
+  });
+
   it('plays a logged-out run from where the client says it stands, and keeps nothing', async () => {
     const kv = memoryKV();
     const r = await recordGauntletStrike(kv, all, { day: 16, who: guest, actions: winLine(16, 2), floor: 2, guest: { floor: 2, lives: 1 }, nowMs: 0 });

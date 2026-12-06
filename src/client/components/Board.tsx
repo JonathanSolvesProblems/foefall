@@ -28,8 +28,11 @@ export type BoardProps = {
   onTile?: ((x: number, y: number) => void) | undefined;
   /** A mouse over a tile (null when it leaves the board), for the hover tip. */
   onHover?: ((xy: readonly [number, number] | null) => void) | undefined;
-  /** A finger held on a tile (touch and pen): inspect or preview it without acting. The tap that follows is dropped. */
-  onHold?: ((x: number, y: number) => void) | undefined;
+  /**
+   * A finger held on a tile (touch and pen): inspect or preview it without acting. Returns whether it showed anything;
+   * only then is the tap that follows dropped, so a slow tap where there is nothing to show still counts as a tap.
+   */
+  onHold?: ((x: number, y: number) => boolean) | undefined;
   /** The tile being inspected, outlined, and the monster whose strike tiles stand out while the others dim. */
   inspected?: readonly [number, number] | null | undefined;
   focus?: string | null | undefined;
@@ -74,8 +77,7 @@ export function Board(props: BoardProps) {
     window.clearTimeout(hold.current.timer);
     hold.current.fired = false;
     hold.current.timer = window.setTimeout(() => {
-      hold.current.fired = true;
-      props.onHold?.(x, y);
+      hold.current.fired = props.onHold?.(x, y) ?? false;
     }, 420);
   };
   const endHold = () => window.clearTimeout(hold.current.timer);
