@@ -143,6 +143,7 @@ export type ResultProps = {
   joined?: boolean | undefined;
   onForge?: (() => void) | undefined;
   onGauntlet?: (() => void) | undefined;
+  onVigil?: (() => void) | undefined;
   onPublish?: ((title: string) => Promise<void>) | undefined;
   onBackToForge?: (() => void) | undefined;
   proofWays?: number | undefined;
@@ -442,6 +443,20 @@ export function ResultSheet(p: ResultProps) {
             </div>
           </>
         )}
+        {p.onVigil && (
+          <>
+            <h3>Tonight’s Vigil</h3>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
+              One long night on one board. Whatever lives comes back, more arrive every wave, and a lamp that goes out is
+              gone. Fell as many as you can.
+            </p>
+            <div className="row">
+              <button className="btn" onClick={p.onVigil}>
+                Keep the Vigil
+              </button>
+            </div>
+          </>
+        )}
         {p.onForge && (
           <>
             <h3>Make one for the subreddit</h3>
@@ -564,10 +579,17 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
           Every Sunday the week’s best-liked one goes up again as the community
           pick.
         </p>
+        <h3>The Gauntlet and the Vigil</h3>
+        <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+          The Gauntlet is six trials in a row with no forecast and three lives.
+          The Vigil is one long night: each wave is a turn on the board the last
+          one left, monsters that live come back, more arrive, and it ends when a
+          hero falls or the last lamp goes out. One of each a day.
+        </p>
         <h3>Shaped by players</h3>
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-          The hover tips, the Gauntlet, the ability preview and the clearer board
-          came from players’ notes in the first days. Thank you u/HitcherUK,
+          The hover tips, the Gauntlet, the Vigil, the ability preview and the
+          clearer board came from players’ notes. Thank you u/HitcherUK,
           u/SurprisingJack, u/Taek-D, u/Cloudy_Customer, u/megaglacial and u/star75legacy.
         </p>
         <div className="row" style={{ marginTop: 14 }}>

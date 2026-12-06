@@ -17,6 +17,7 @@ import { claimChalk, flairText, loadInit, markSeen, releaseChalk, setForgePost, 
 import { currentWho, gauntlets, kv, season, today, trialForPost } from '../core/context';
 import { type GauntletStrikeRequest, GAUNTLET_TIERS, loadGauntlet, recordGauntletStrike } from '../../shared/gauntlet';
 import { TIERS } from '../../shared/engine/generator';
+import { loadVigil, recordVigilStrike, vigilChalkText, vigilKeys, type VigilStrikeRequest } from '../../shared/vigil';
 import { chalkThread } from '../core/chalkthread';
 import { recordForgePost } from '../core/picks';
 import { flairPost, PLAYER_FLAIR } from '../core/post';
@@ -165,6 +166,58 @@ api.post('/gauntlet/chalk', async (c) => {
   }
 });
 
+
+/** The Vigil: tonight's endless run for this player (any post opens the same night). */
+api.get('/vigil', async (c) => {
+  try {
+    return c.json(await loadVigil(kv, { day: today(), who: await currentWho() }));
+  } catch (e) {
+    console.error('vigil load failed', e);
+    return c.json<ErrorResponse>(fail('Could not open the Vigil.'), 500);
+  }
+});
+
+api.post('/vigil/strike', async (c) => {
+  const body = await c.req.json<VigilStrikeRequest>().catch(() => null);
+  if (!body || !Array.isArray(body.actions) || typeof body.wave !== 'number') return c.json<ErrorResponse>(fail('Missing actions.'), 400);
+  try {
+    const res = await recordVigilStrike(kv, {
+      day: today(),
+      who: await currentWho(),
+      actions: body.actions,
+      wave: body.wave,
+      clientDay: typeof body.day === 'number' ? body.day : undefined,
+      nowMs: Date.now(),
+    });
+    return c.json(res, res.type === 'error' ? 400 : 200);
+  } catch (e) {
+    console.error('vigil strike failed', e);
+    return c.json<ErrorResponse>(fail('Could not record that wave.'), 500);
+  }
+});
+
+/** A finished vigil's chalk mark, in today's trial thread: one per player per night, from a button they press. */
+api.post('/vigil/chalk', async (c) => {
+  const who = await currentWho();
+  if (!who.userId || !who.username) return c.json<ErrorResponse>(fail('Log in to leave a chalk mark.'), 401);
+  const day = today();
+  const { run } = await loadVigil(kv, { day, who });
+  if (!run.over) return c.json<ErrorResponse>(fail('Finish the vigil first.'), 400);
+  const postId = await kv.hGet('fw:dayposts', String(day));
+  if (!postId || !postId.startsWith('t3_')) return c.json<ErrorResponse>(fail('Today’s trial is not posted yet.'), 409);
+  if (!(await kv.hSetNX(vigilKeys.chalk(day), who.userId, '1'))) return c.json<ErrorResponse>(fail('Your vigil is already in the thread.'), 409);
+  await kv.expire(vigilKeys.chalk(day), 30 * 24 * 60 * 60);
+  try {
+    const thread = await chalkThread(postId);
+    if (!thread) throw new Error('no chalk thread');
+    await reddit.submitComment({ id: thread as `t1_${string}`, text: vigilChalkText(who.username, run), runAs: 'USER' });
+    return c.json<OkResponse>({ type: 'ok', message: 'Your vigil is in today’s thread.' });
+  } catch (e) {
+    console.error('vigil chalk failed', e);
+    await kv.hDel(vigilKeys.chalk(day), [who.userId]);
+    return c.json<ErrorResponse>(fail('Could not post the comment.'), 500);
+  }
+});
 
 api.post('/chalk', async (c) => {
   const who = await currentWho();

@@ -127,11 +127,25 @@
   min-height: 48px;
 }
 
-/* The Gauntlet: a second, quieter way in, beside the day's trial. */
+/* The Gauntlet and the Vigil: quieter ways in, beside the day's trial. */
 .splash-gauntlet {
   min-height: 48px;
   padding: 0 16px;
   white-space: nowrap;
+}
+
+/* Narrow feed cards: the day's trial keeps a full row, the other two share the row below. */
+@media (max-width: 460px) {
+  .splash-actions {
+    flex-wrap: wrap;
+  }
+  .splash-cta {
+    flex: 1 1 100%;
+  }
+  .splash-gauntlet {
+    flex: 1;
+    min-height: 44px;
+  }
 }
 
 /* Narrow feed cards: stack the board above the text. */

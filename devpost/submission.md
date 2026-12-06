@@ -41,9 +41,9 @@ changed two sentences, re-pasted and read back the same evening, so Devpost matc
 ```
 The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 Delightful UX: a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses; it fits the post on phone and desktop.
-Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.
+Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and six player requests shipped.
 Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
-Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet run, and a Sunday community pick of the best player-built trial.
+Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet run, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial.
 ```
 
 ## Built with

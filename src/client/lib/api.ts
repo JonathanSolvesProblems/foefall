@@ -1,6 +1,7 @@
 import type { AttemptResponse, ErrorResponse, ForgeResponse, InitResponse, Nation, OkResponse } from '../../shared/api';
 import type { Action, Puzzle } from '../../shared/engine/rules';
 import type { GauntletStrikeRequest, GauntletStrikeResponse, GauntletView } from '../../shared/gauntlet';
+import type { VigilStrikeRequest, VigilStrikeResponse, VigilView } from '../../shared/vigil';
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -27,4 +28,7 @@ export const api = {
   gauntlet: () => call<GauntletView>('/api/gauntlet'),
   gauntletStrike: (req: GauntletStrikeRequest) => call<GauntletStrikeResponse>('/api/gauntlet/strike', req),
   gauntletChalk: () => call<OkResponse>('/api/gauntlet/chalk', {}),
+  vigil: () => call<VigilView>('/api/vigil'),
+  vigilStrike: (req: VigilStrikeRequest) => call<VigilStrikeResponse>('/api/vigil/strike', req),
+  vigilChalk: () => call<OkResponse>('/api/vigil/chalk', {}),
 };

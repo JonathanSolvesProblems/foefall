@@ -412,6 +412,22 @@ button {
   }
 }
 
+/* Three heroes (the Broken Moon and the Vigil): each card stacks its badge over the words and leaves the blurb to the
+   hint line, so the longest name (Shardcaller) still fits on a narrow phone. */
+.heroes.three .hero-card {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 6px 4px;
+}
+.heroes.three .hero-card .name {
+  font-size: 13px;
+}
+.heroes.three .hero-card .blurb {
+  display: none;
+}
+
 .hero-card .badge {
   width: 34px;
   height: 34px;

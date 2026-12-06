@@ -18,27 +18,30 @@ Most trials can be won more than one way, so the subreddit hunts them together. 
 
 For players who want more, the daily Gauntlet runs six trials in a row with three lives, one run a day and no forecast, so you read the board yourself. Everyone gets the same six floors, and the deepest runs go on the day's board.
 
+And the Vigil is one long night on one board. Each wave is a turn on the board the last one left: monsters that live walk and take new aim at a hero or a lamp, more come out of the dark as the night goes on, and a lamp that goes out is gone. It ends when a hero falls or the last lamp goes out, and the score is how many monsters fell, so every wave is a trade: fell two now and lose a lamp, or keep the lamps and leave a Boar for the next wave. Every wave is checked before you see it, so there is always a way to keep every hero standing.
+
 The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
 On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now. By 6 December r/Foefall had logged 86 plays across its first 22 trials, mine included, and 84 ended in a clear (tries are unlimited). Players had found 41 of the 44 ways and left 33 chalk marks. The first trial from the in-game builder is mine; another redditor cleared and chalked it the next day, and it became the first Sunday community pick.
 
 ## Built from player feedback
 
-The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit, shipped on 30 November and 1 December (the commits are in the public repo):
+The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit and in r/Foefall itself, shipped between 30 November and 6 December (the commits are in the public repo):
 
 - **u/HitcherUK:** "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." Point at anything, or tap or hold it on a phone, and the info line says what it is and who strikes that tile, while that monster's strike lights up and the rest dim.
 - **u/SurprisingJack**, who had played every trial: "I wish there was also a progression mode. I just love rogue likes so much." That became the Gauntlet.
 - **u/Taek-D**, another hackathon builder, played #16 and called the live preview line before Strike "the best part: it turns guessing into planning", then asked for "a ghost preview of where both pieces end up" for the Hexweaver's swap. Holding a ringed target now shows the board and the forecast after the ability, before you use it.
 - **u/Cloudy_Customer** said it "didn't feel very intuitive" and said where: the preview hid a monster's description, "Falls when you press Strike" read as if the monster fell on its own, and the rock and chasm tiles looked like decoration. The preview moved above the board, a falling monster now names the strike that fells it ("Struck by the Boar and the Acolyte, so it falls."), and rocks became boulders and chasms glowing pits.
 - **u/megaglacial**, an Into the Breach player, missed that game's punishing edge. The daily stays readable, and the Gauntlet became the hard mode: it shows every strike, but no forecast.
+- **u/SurprisingJack** came back a week later, on a 7-day streak, and was honest: once they had the hang of it, it was "becoming a bit boring ... because it's a puzzle, there is also no choice, and thus, no tactics", and they wondered about "a more endless approach". u/star75legacy had asked for more than one turn on launch day. That became the Vigil the same day.
 
-Each of them is thanked by name in the game's help sheet, along with u/star75legacy, whose multi-turn idea is in What's next.
+Each of them is thanked by name in the game's help sheet.
 
 ## How I built it
 
 Devvit Web: an inline launch screen in the feed and an expanded game view, both React and SVG, over a Hono server with Redis. The scheduler posts each day's trial at 00:01 UTC, flairs it by difficulty and pins it. Chalk marks are user-action comments, replies under one stickied comment per post, which is the pattern Reddit's user-actions guide asks for. Until the app is approved, Reddit posts them from the app account for everyone but me, so each one names its player in the text. The app sets user flair for nation and streak, and a player-built trial becomes its own interactive post with its own hunt.
 
-Every trial is generated backwards so it can be won: monsters placed so their strikes land on each other, then each hero's ability undone once, then the heroes scattered. An exhaustive solver then plays every order of heroes, every tile and every target, and keeps a trial only if it can be won, cannot be won by doing nothing, needs every hero, and has the number of ways its weekday calls for. The server replays every claimed turn with the same rules before recording it, in the daily trial and on every Gauntlet floor, so a client cannot claim a win it did not play.
+Every trial is generated backwards so it can be won: monsters placed so their strikes land on each other, then each hero's ability undone once, then the heroes scattered. An exhaustive solver then plays every order of heroes, every tile and every target, and keeps a trial only if it can be won, cannot be won by doing nothing, needs every hero, and has the number of ways its weekday calls for. The server replays every claimed turn with the same rules before recording it, in the daily trial and on every Gauntlet floor, so a client cannot claim a win it did not play. In the Vigil the server builds every next wave itself, from a seed of the day and the wave, and checks it with the solver before anyone sees it.
 
 Following the Devvit Rules, every key that holds a username or avatar expires 30 days after its last write, and deleting a trial's post deletes what the app stored about it.
 
@@ -60,15 +63,15 @@ Players read a board faster when every threat is on screen at once. The forecast
 
 ## What's next for Foefall
 
-More monsters and heroes so the boards keep changing, and a longer multi-turn mode a player suggested, beside the one-turn daily. Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreach players who tried it back for the daily streak. The season file already runs to 14 March 2027, and the generator and solver make the next season with no hand work.
+More monsters and heroes so the boards keep changing, and more kinds of night in the Vigil once players have had a few. Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreach players who tried it back for the daily streak. The season file already runs to 14 March 2027, and the generator and solver make the next season with no hand work.
 
 ## Why it fits Best Ported Daily Game
 
 The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 
 - **Delightful UX:** a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses. It fits the post on phone and desktop.
-- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.
+- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and six player requests shipped.
 - **Reddit-y:** the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
-- **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, and a Sunday community pick of the best player-built trial.
+- **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial.
 
 Icons from game-icons.net by Lorc, Delapouite, Caro Asercion and DarkZaitzev (CC BY 3.0). Fonts: Cormorant Unicase and Alegreya Sans (SIL Open Font License). The board, moon, terrain and app icon are drawn in code.

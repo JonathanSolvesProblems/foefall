@@ -51,6 +51,8 @@ export type SolveOptions = {
   budget?: number;
   /** Stop as soon as this many distinct ways are found. */
   stopAtWays?: number;
+  /** Which endings count as a way. Default: a win. The Vigil asks for endings that keep every hero standing. */
+  accept?: (end: State) => boolean;
 };
 
 export function solve(p: Puzzle, opts: SolveOptions = {}): SolveResult {
@@ -69,8 +71,9 @@ export function solve(p: Puzzle, opts: SolveOptions = {}): SolveResult {
 
   const leaf = (s: State, line: Action[]) => {
     leaves++;
-    const o = outcomeOf(resolveStrikes(s).state);
-    if (o.win) {
+    const end = resolveStrikes(s).state;
+    const o = outcomeOf(end);
+    if (opts.accept ? opts.accept(end) : o.win) {
       winningLeaves++;
       if (!ways.has(o.wayKey)) ways.set(o.wayKey, line);
     }

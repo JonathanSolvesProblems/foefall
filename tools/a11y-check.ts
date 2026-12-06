@@ -1,5 +1,5 @@
 // Accessibility check with axe-core against the local preview: the feed card, the warm-up, today's trial while
-// planning, the win sheet, the help sheet and the trial builder, on a phone-sized screen. The brief asks for
+// planning, the win sheet, the help sheet, the trial builder and the Vigil, on a phone-sized screen. The brief asks for
 // "accessible contrast, legible text" and "make it accessible"; this reports every WCAG 2 A/AA violation axe finds.
 // Needs `npm run local`. Usage: npx tsx tools/a11y-check.ts
 import { AxeBuilder } from '@axe-core/playwright';
@@ -152,6 +152,28 @@ await audit(page, 'loss sheet with nudge');
 await page.getByRole('button', { name: /Show me a first step/ }).click();
 await page.waitForSelector('.nudge');
 await audit(page, 'nudge on the board');
+
+// The Vigil: the intro, wave 1 while planning, the sheet after a wave, and the summary once the night ends.
+await page.goto(`${BASE}/vigil.html?user=${user}`);
+await page.waitForSelector('.gauntlet-card');
+await audit(page, 'vigil intro');
+await page.getByRole('button', { name: 'Begin the vigil' }).click();
+await page.waitForSelector('.board-wrap svg');
+await audit(page, 'vigil wave 1');
+for (let i = 0; i < 40; i++) {
+  await page.getByRole('button', { name: 'Strike', exact: true }).click();
+  await page.waitForSelector('.sheet h2');
+  await page.waitForTimeout(600);
+  if (i === 0) await audit(page, 'vigil sheet');
+  if (await page.getByRole('button', { name: 'See your vigil' }).count()) {
+    await page.getByRole('button', { name: 'See your vigil' }).click();
+    break;
+  }
+  await page.getByRole('button', { name: 'Next wave' }).click();
+  await page.waitForSelector('.board-wrap svg');
+}
+await page.waitForSelector('.gauntlet-card');
+await audit(page, 'vigil summary');
 
 await browser.close();
 console.log(`sampled contrast passed on ${checked.length} elements axe could not measure`);

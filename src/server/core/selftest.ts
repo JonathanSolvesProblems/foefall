@@ -7,6 +7,7 @@ import { verifyForge } from '../../shared/forge';
 import { claimChalk, forgetForge, loadForge, loadInit, recordAttempt, releaseChalk, saveForge, setForgePost, trialFor } from '../../shared/game';
 import { gauntlets, kv, season, today } from './context';
 import { gauntletFor, loadGauntlet, recordGauntletStrike } from '../../shared/gauntlet';
+import { holds, loadVigil, recordVigilStrike, vigilKeys } from '../../shared/vigil';
 import { postCommunityPick } from './picks';
 import { chalkThread } from './chalkthread';
 import { isPending } from './claims';
@@ -94,6 +95,25 @@ export async function selfTest(): Promise<string> {
     else if (back.floor !== 1 || back.lives !== 2 || back.board[0]?.name !== who.username) problems.push(`the Gauntlet run read back as floor ${back.floor}, ${back.lives} lives`);
   }
   await Promise.all([`fg:${scratch}:run:${who.userId}`, `fg:${scratch}:board`, `fg:${scratch}:stats`].map((k) => redis.expire(k, 3600)));
+  // The Vigil, on the scratch day: wave 1 held by a line that keeps every hero standing, wave 2 built by the server,
+  // the run and the board read back from Redis, and how long the server took to build the next wave.
+  const vkeys = [vigilKeys.run(scratch, who.userId), vigilKeys.board(scratch), vigilKeys.stats(scratch)];
+  await redis.del(...vkeys);
+  const v0 = await loadVigil(kv, { day: scratch, who });
+  const vline = solve(v0.run.puzzle, { accept: holds, stopAtWays: 1, budget: 400_000 }).ways[0]?.line;
+  let vigil = 'Vigil not run';
+  if (!vline) problems.push('no line holds the Vigil’s first wave');
+  else {
+    const tv = Date.now();
+    const v1 = await recordVigilStrike(kv, { day: scratch, who, actions: vline, wave: 1, nowMs: Date.now() });
+    const vms = Date.now() - tv;
+    const vback = await loadVigil(kv, { day: scratch, who });
+    if (v1.type !== 'vigil-strike') problems.push(`the Vigil’s first wave was refused: ${v1.message}`);
+    else if (v1.view.run.over) problems.push(`a holding line ended the Vigil (${v1.view.run.over})`);
+    else if (vback.run.wave !== 2 || vback.board[0]?.name !== who.username) problems.push(`the Vigil read back as wave ${vback.run.wave}`);
+    else vigil = `Vigil wave 2 saved (${v1.view.run.puzzle.enemies.length} monsters, built in ${vms} ms)`;
+  }
+  await Promise.all(vkeys.map((k) => redis.expire(k, 3600)));
 
   const postId = await redis.hGet('fw:dayposts', String(day));
   let post = 'no post recorded for today';
@@ -148,5 +168,5 @@ export async function selfTest(): Promise<string> {
   const ms = Date.now() - t0;
   return problems.length
     ? `[selftest] FAIL day ${day}: ${problems.join('; ')} (${ms} ms)`
-    : `[selftest] ok day ${day} (${s.tier}): won way ${r.wayKey} on scratch day, ${res.ways.length} ways, forge round trip won and deleted with its post, Gauntlet run saved, chalk claims hold, ${post}, pick: ${pick}, ${community} (${ms} ms)`;
+    : `[selftest] ok day ${day} (${s.tier}): won way ${r.wayKey} on scratch day, ${res.ways.length} ways, forge round trip won and deleted with its post, Gauntlet run saved, ${vigil}, chalk claims hold, ${post}, pick: ${pick}, ${community} (${ms} ms)`;
 }

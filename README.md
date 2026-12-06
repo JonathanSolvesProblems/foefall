@@ -16,10 +16,12 @@ It is a port: Foefall takes Orvandel's world, its four nations, its hero classes
 | Today's trial, pinned at the top of r/Foefall. It plays inside the post. | Every red tile is a strike that will land, and the forecast updates on each tap. |
 | ![The subreddit hunts every way](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/07-the-subreddit-hunts-every-way.png) | ![Built with its players](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/09-built-with-its-players.png) |
 | After a clear: the hunt for every way, with each way's first finder by name. | Players on r/IntoTheBreach asked for hover tips and a harder mode. Both shipped the same day. |
-| ![The Gauntlet: six in a row](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/10-the-gauntlet-six-in-a-row.png) | ![Build one for the subreddit](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/12-build-one-for-the-subreddit.png) |
+| ![The Gauntlet: six in a row](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/10-the-gauntlet-six-in-a-row.png) | ![Build one for the subreddit](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/13-build-one-for-the-subreddit.png) |
 | The Gauntlet: six floors, three lives, one run a day, no forecast. | Build a trial for the subreddit. The solver checks it, and you clear it yourself to post it. |
+| ![The Vigil: one long night](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/11-the-vigil-one-long-night.png) | ![Stuck? One first step](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/12-stuck-one-first-step.png) |
+| The Vigil: one long night on one board. Survivors re-aim, more arrive, lamps go out. | After three misses, a nudge marks one hero's first move toward a way not found yet. |
 
-<sub>All 13 in [`preview/`](https://github.com/JonathanSolvesProblems/foefall/tree/main/preview). Regenerate with `npx tsx tools/gallery.ts` while `npm run local` is running.</sub>
+<sub>All 14 in [`preview/`](https://github.com/JonathanSolvesProblems/foefall/tree/main/preview). Regenerate with `npx tsx tools/gallery.ts` while `npm run local` is running.</sub>
 
 ## How to run it
 
@@ -73,6 +75,7 @@ First-time players get a one-move warm-up with hints before the day's trial.
 
 - **Build a trial.** After a clear, any redditor can build their own trial: place monsters (tap again to turn them), rock, chasms, lamps and up to three heroes, and the forecast shows every strike as you build. The solver checks it can be won and counts its ways. Then the maker has to clear it themselves before it can be posted, so no impossible trial ever reaches the feed. It goes up as its own post, with its own hunt for every way and its own first clears. Three trials per player per day.
 - **The Gauntlet.** A daily run for players who want more than one trial, and a harder one: six trials in a row, climbing from the New Moon to the Broken Moon, with three lives and no forecast. The strike tiles still show, but not how they play out, so you read the board yourself (players who love Into the Breach asked for something more punishing). A failed Strike costs a life and that floor is tried again; the run ends when the lives run out or the sixth floor falls. Everyone gets the same six floors that day and one run each, saved as they go, with a board of the day's deepest runs and a chalk mark for the result in the day's thread. Open it from the feed card's Gauntlet button or the win card. A player asked for "a progression mode" the day after launch. The floors (`src/server/gauntlet.json`, from `tools/gen-gauntlet.ts`) are solver-checked like the season, and the server replays every Strike before a run moves on.
+- **The Vigil.** One long night on one board, for players who want choices that carry over. Each wave is an ordinary turn, but the board the last wave left is the board you play next: monsters that live walk up to two tiles and take new aim at a hero or a lamp, new ones come in from the edge (more as the night goes on), and a lamp that goes out is gone. The vigil ends when a hero falls, when the last lamp goes out, or at dawn after 30 waves, and the score is how many monsters fell. So a wave has no single answer: fell two now and lose a lamp, or keep every lamp lit and leave a Boar standing into the next wave. Every wave is checked before it is shown, so there is always a way to keep every hero standing and lose at most one lamp; the night can close in, but never all at once. Everyone starts the same night, one vigil each, saved wave by wave, with a board of the longest vigils and a chalk mark for the result in the day's thread. The server builds every next wave itself from a seed of the day and the wave (`src/shared/vigil.ts`), so a score can only come from real play. A player on a 7-day streak said the daily had become "a bit boring ... because it's a puzzle, there is also no choice, and thus, no tactics" and asked about "a more endless approach"; another had asked for more than one turn on launch day. `tools/vigil-sim.ts` plays it with three bots to set the pace: over ten nights, one that only dodges usually lasts 3 to 6 waves, a random safe line 5 to 10, and a greedy one that fells the most while keeping its lamps 9 to 25.
 - **Community pick.** Every Sunday the scheduler posts the week's best-liked player-built trial again as the community pick, with its own flair, so the subreddit's best work reaches everyone who missed it. It needs at least one upvote beyond the maker's own, and no trial is picked twice. Mods can also post it from the subreddit menu.
 - **A nudge when stuck.** After three failed tries, the loss card offers to show a first step: one hero's opening move from a way you have not found yet, marked on the board and named in words. It is worked out by the same solver in your browser, and it disappears once that hero has acted.
 - **The hunt.** Each trial has a known number of ways to win. The post shows how many the subreddit has found, and each found way carries the name and avatar of the first redditor who found it. Unfound ways stay locked.
@@ -99,7 +102,7 @@ The server replays every claimed turn with the same rules engine before recordin
 
 Foefall stores, per player, a try count, the ways they found, a streak and a nation, and per day the first finder of each way and the first clears. Following the Devvit Rules, every key that holds a username, user id or avatar expires 30 days after its last write, and deleting a trial's post removes what the app stored about that post. No data leaves Reddit.
 
-On a test subreddit (name ending in `_dev`), every upload runs a self-check on Reddit: it plays a known winning line for today's trial as a throwaway player on a scratch day, through the real Devvit Redis, and logs `[selftest] ok` or `[selftest] FAIL` with the reason.
+On a test subreddit (name ending in `_dev`), every upload runs a self-check on Reddit: it plays a known winning line for today's trial as a throwaway player on a scratch day, through the real Devvit Redis, and logs `[selftest] ok` or `[selftest] FAIL` with the reason. It also plays the Gauntlet's first floor and the Vigil's first wave there, and reads both runs back.
 
 ## Layout
 
@@ -108,22 +111,23 @@ On a test subreddit (name ending in `_dev`), every upload runs a self-check on R
 | `src/shared/engine/` | Rules, solver, generator, seeded RNG |
 | `src/shared/game.ts` | Tries, ways, first finders, streaks, nations, leaderboard, player-built trials, over a small key-value interface |
 | `src/shared/forge.ts` | Validation for player-built trials: limits, the maker's proof, and the solver check |
+| `src/shared/gauntlet.ts`, `src/shared/vigil.ts` | The Gauntlet's saved runs, and the Vigil: how monsters walk and aim, how waves arrive and are checked, saved runs and the board |
 | `src/server/` | Devvit Web server (Hono): API, Journeys endpoints, scheduler, menu, install trigger |
 | `src/client/` | The splash (inline in the feed) and the game (expanded), React and SVG |
 | `tools/` | Season generator, calibration, local preview, screenshot harness, icon renderer |
-| `preview/` | The 13 gallery slides, in story order (written by `tools/gallery.ts`) |
+| `preview/` | The 14 gallery slides, in story order (written by `tools/gallery.ts`) |
 
 ## What's next
 
 - **More monsters and heroes.** Each new strike shape or ability multiplies the boards the generator can make, so the daily trials keep changing without leaving the one-turn format.
-- **A longer multi-turn mode.** A player suggested it on launch day. The daily trial stays one turn, so it can be finished in a couple of minutes; a separate mode with several turns per board could sit beside it, the way the Gauntlet does. The solver would need to search more moves to check those boards.
+- **More kinds of night.** The Vigil's monsters walk and aim by one simple rule; tougher monsters with two health, and nights with their own twists, are the next step once players have had a few nights with it.
 - **Chalk marks from each player's own account.** That switches on once the app is approved; until then each comment names its player.
 - **Discovery for r/Foefall** after the hackathon, and streak reminders if the game qualifies for Reddit's notification program.
 
 ## Credits
 
 - World, nations, classes and creatures: Orvandel, by Jonathan Andrei.
-- Shaped by players in its first days: u/HitcherUK (hover tips), u/SurprisingJack (the Gauntlet), u/Taek-D (the ability preview), u/Cloudy_Customer (a clearer board and terrain), u/megaglacial (the Gauntlet's hard mode) and u/star75legacy (the multi-turn idea in What's next).
+- Shaped by players in its first days: u/HitcherUK (hover tips), u/SurprisingJack (the Gauntlet and the Vigil), u/Taek-D (the ability preview), u/Cloudy_Customer (a clearer board and terrain), u/megaglacial (the Gauntlet's hard mode) and u/star75legacy (more than one turn, now the Vigil).
 - Icons: [game-icons.net](https://game-icons.net) by Lorc, Delapouite, Caro Asercion and DarkZaitzev, CC BY 3.0.
 - Fonts: Cormorant Unicase and Alegreya Sans, SIL Open Font License.
 - The board, moon, terrain and app icon are drawn in code.

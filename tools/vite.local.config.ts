@@ -4,6 +4,7 @@
 //   day   which season day this "post" shows (default: today)
 //   new=1 forget this player first, so the warm-up shows
 //   gday  (gauntlet.html) which day's Gauntlet run to show (default: today)
+//   vday  (vigil.html) which night's Vigil to show (default: today)
 // LOCAL_SUB names the stand-in subreddit (default forewarned_dev, the test subreddit).
 import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -117,6 +118,24 @@ function mockApi(): Plugin {
             if (!run.over) return send(400, { type: 'error', message: 'Finish the run first.' });
             if (!(await store.hSetNX(`fg:${gday}:chalk`, who.userId, '1'))) return send(409, { type: 'error', message: 'Your run is already in the thread.' });
             return send(200, { type: 'ok', message: 'Your run is in today’s thread.' });
+          }
+        }
+        if (path.startsWith('/api/vigil')) {
+          const vm = (await server.ssrLoadModule(resolve('src/shared/vigil.ts'))) as typeof import('../src/shared/vigil');
+          // vday picks another night (for footage that spoils nothing current); the default is today, as on Reddit.
+          const vday = Number(ref.searchParams.get('vday') ?? today);
+          if (path === '/api/vigil') return send(200, await vm.loadVigil(store, { day: vday, who }));
+          if (path === '/api/vigil/strike') {
+            const r = await vm.recordVigilStrike(store, { day: vday, who, actions: body.actions as never, wave: Number(body.wave), nowMs: Date.now() });
+            return send(r.type === 'error' ? 400 : 200, r);
+          }
+          if (path === '/api/vigil/chalk') {
+            // Same rule as the server, one per player per night; no comment is posted.
+            if (!who.userId) return send(401, { type: 'error', message: 'Log in to leave a chalk mark.' });
+            const { run } = await vm.loadVigil(store, { day: vday, who });
+            if (!run.over) return send(400, { type: 'error', message: 'Finish the vigil first.' });
+            if (!(await store.hSetNX(vm.vigilKeys.chalk(vday), who.userId, '1'))) return send(409, { type: 'error', message: 'Your vigil is already in the thread.' });
+            return send(200, { type: 'ok', message: 'Your vigil is in today’s thread.' });
           }
         }
         if (path === '/api/subscribe') return send(200, { type: 'ok', message: `Joined r/${SUB}.` });

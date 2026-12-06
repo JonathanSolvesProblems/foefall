@@ -16,6 +16,9 @@
       },
       "gauntlet": {
         "entry": "gauntlet.html"
+      },
+      "vigil": {
+        "entry": "vigil.html"
       }
     }
   },

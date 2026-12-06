@@ -139,6 +139,18 @@ const SLIDES: Slide[] = [
     ],
   },
   {
+    name: 'vigil',
+    headline: 'The Vigil: one long night',
+    sub: 'A player on a 7-day streak said a puzzle leaves no real choice. So the board now carries on: survivors re-aim, more arrive, lamps go out.',
+    caption: 'After a week, u/SurprisingJack said a puzzle leaves no real choice. The Vigil shipped that day: one long night, every wave a trade-off.',
+    kind: 'pair',
+    images: [
+      { file: `${EVIDENCE}/2026-12-06-surprisingjack-a-bit-boring-feedback.png`, badge: 'r/Foefall, 6 December', rect: { x: 120, y: 338, w: 855, h: 368 } },
+      // A local preview capture until a phone capture replaces it: wave 6, the forecast showing what this turn would cost.
+      { file: `${SRC}/vigil-wave.png`, badge: 'The Vigil, wave 6' },
+    ],
+  },
+  {
     name: 'nudge',
     headline: 'Stuck? One first step',
     sub: 'After three failed tries, the game marks one hero’s opening move from a way you have not found yet, and says it in words.',
@@ -285,7 +297,7 @@ async function imageSize(page: Page, file: string): Promise<{ w: number; h: numb
 async function slideHtml(page: Page, s: Slide, n: number): Promise<string> {
   let art = '';
   if (s.kind === 'phone') art = phone(s.images[0]!, 820, await imageSize(page, s.images[0]!.file));
-  else if (s.kind === 'pair' && s.name === 'port') {
+  else if (s.kind === 'pair' && (s.name === 'port' || s.name === 'vigil')) {
     art = `<div class="pair">${wide(s.images[0]!, 520, await imageSize(page, s.images[0]!.file))}${phone(s.images[1]!, 780, await imageSize(page, s.images[1]!.file))}</div>`;
   } else if (s.kind === 'stack') {
     const parts: string[] = [];

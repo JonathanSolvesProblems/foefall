@@ -13,6 +13,8 @@ import { CLASS_ICON, IconBadge, Moon } from './components/art';
 import { HelpSheet, ResultSheet } from './components/Sheets';
 import { GauntletIntro, GauntletSheet, GauntletSummary } from './components/Gauntlet';
 import type { GauntletStrikeResponse, GauntletView } from '../shared/gauntlet';
+import { VigilIntro, VigilSheet, VigilSummary } from './components/Vigil';
+import { type VigilStrikeResponse, type VigilView, vigilStrike } from '../shared/vigil';
 import { api } from './lib/api';
 import { inspectTile } from './lib/inspect';
 import { previewAction } from './lib/preview';
@@ -33,13 +35,21 @@ function useToast() {
   return { msg, show };
 }
 
-type Mode = 'warmup' | 'daily' | 'proof' | 'gauntlet';
+type Mode = 'warmup' | 'daily' | 'proof' | 'gauntlet' | 'vigil';
 
 /** What the Gauntlet's board needs from the run around it (see GauntletRun). */
 type GauntletHooks = {
   view: GauntletView;
   onStrike: (actions: Action[]) => Promise<GauntletStrikeResponse | null>;
   onView: (v: GauntletView) => void;
+  onReload: () => void;
+};
+
+/** What the Vigil's board needs from the night around it (see VigilRun). */
+type VigilHooks = {
+  view: VigilView;
+  onStrike: (actions: Action[]) => Promise<VigilStrikeResponse | null>;
+  onView: (v: VigilView) => void;
   onReload: () => void;
 };
 
@@ -55,13 +65,20 @@ function Play(props: {
   onBackToForge?: (() => void) | undefined;
   proofWays?: number | undefined;
   onGauntlet?: (() => void) | undefined;
+  onVigil?: (() => void) | undefined;
   gauntlet?: GauntletHooks | undefined;
+  vigil?: VigilHooks | undefined;
 }) {
   const { puzzle, mode, data } = props;
   const t = useTrial(puzzle);
   const [phase, setPhase] = useState<'plan' | 'striking' | 'result'>('plan');
   const [endState, setEndState] = useState<State | null>(null);
-  const [result, setResult] = useState<{ outcome: Outcome; server: AttemptResponse | null; gauntlet?: GauntletStrikeResponse | null } | null>(null);
+  const [result, setResult] = useState<{
+    outcome: Outcome;
+    server: AttemptResponse | null;
+    gauntlet?: GauntletStrikeResponse | null;
+    vigil?: VigilStrikeResponse | null;
+  } | null>(null);
   const [help, setHelp] = useState(false);
   const [busy, setBusy] = useState(false);
   // Ways found when the player last left a chalk mark here (null: use the server's count), and whether they joined.
@@ -73,7 +90,7 @@ function Play(props: {
   const [nudging, setNudging] = useState(false);
   const [muted, setMuted] = useState(sfx.isMuted());
   // A player who has not tried this trial yet hears about the hunt once, until their first tap.
-  const [intro, setIntro] = useState(mode === 'daily' && !!data && data.me.tries === 0 && !data.me.solved);
+  const [intro, setIntro] = useState((mode === 'daily' && !!data && data.me.tries === 0 && !data.me.solved) || (mode === 'vigil' && props.vigil?.view.run.wave === 1));
   const [fx, setFx] = useState<{
     attacking: Set<string>;
     hitting: Set<string>;
@@ -105,6 +122,7 @@ function Play(props: {
     sfx.strike();
     const req = mode === 'daily' ? api.attempt(actions).catch((e: Error) => (props.toast(e.message), null)) : Promise.resolve(null);
     const greq = mode === 'gauntlet' && props.gauntlet ? props.gauntlet.onStrike(actions) : Promise.resolve(null);
+    const vreq = mode === 'vigil' && props.vigil ? props.vigil.onStrike(actions) : Promise.resolve(null);
     await sleep(820);
     const before = new Set([...t.committed.fallen.map((f) => f.id), ...t.committed.lost.map((l) => l.id)]);
     setFx({
@@ -119,15 +137,19 @@ function Play(props: {
     played.end.fallen.filter((f) => !before.has(f.id)).forEach((_, i) => sfx.fall(i));
     const server = await req;
     const gres = await greq;
+    const vres = await vreq;
     if (server) props.onData({ me: server.me, community: server.community });
     await sleep(720);
-    setResult({ outcome: played.outcome, server, gauntlet: gres });
+    setResult({ outcome: played.outcome, server, gauntlet: gres, vigil: vres });
     setPhase('result');
     if (played.outcome.win) setNudge(null);
     else setFails((f) => f + 1);
-    if (played.outcome.win) sfx.win();
+    // In the Vigil a wave that keeps every hero standing is held, even if monsters are left standing.
+    const held = mode === 'vigil' ? played.end.lost.length === 0 && played.end.lamps.some((l) => l.lit) : played.outcome.win;
+    if (held) sfx.win();
     else sfx.lose();
-    if (mode === 'gauntlet') journey.interaction(played.outcome.win ? 'gauntlet_floor' : 'gauntlet_life', `${props.gauntlet?.view.floor ?? 0}`);
+    if (mode === 'vigil') journey.interaction(held ? 'vigil_wave' : 'vigil_end', `${props.vigil?.view.run.wave ?? 0}`);
+    else if (mode === 'gauntlet') journey.interaction(played.outcome.win ? 'gauntlet_floor' : 'gauntlet_life', `${props.gauntlet?.view.floor ?? 0}`);
     else if (played.outcome.win && mode !== 'proof') journey.end(true, server?.me.tries ?? 1);
   };
 
@@ -253,6 +275,8 @@ function Play(props: {
   // tiles still show, but not the outcome. No counts, no falling or danger badges, no glowing Strike button.
   const blind = mode === 'gauntlet';
   const showPerfect = planning && !blind && (preview ? preview.outcome.win : perfect);
+  const lampsText =
+    puzzle.lamps.length > 1 ? (lampsOut ? `${lampsOut} ${lampsOut === 1 ? 'lamp goes' : 'lamps go'} out` : 'Lamps lit') : lampsOut ? 'Lamp goes out' : 'Lamp lit';
 
   let coach: string | null = null;
   if (mode === 'warmup' && planning) {
@@ -260,6 +284,9 @@ function Play(props: {
     else if (t.pending && t.targetTiles.length > 0) coach = 'Now tap the ringed Wolf to shove it into the Boar.';
     else if (t.selected) coach = 'Red tiles are where the monsters strike. Walk to a gold dot beside the Wolf, on its left.';
     else coach = 'Tap your Vanguard.';
+  }
+  if (!coach && intro && planning && mode === 'vigil') {
+    coach = 'Wave 1. Fell what you can and keep every hero standing. Whatever lives comes back next wave.';
   }
   if (!coach && intro && planning && data) {
     const n = data.community.waysTotal;
@@ -296,7 +323,10 @@ function Play(props: {
   if (inspected) hint = inspected.text;
 
   const gv = mode === 'gauntlet' ? props.gauntlet?.view : undefined;
-  const sub = gv
+  const vrun = mode === 'vigil' ? props.vigil?.view.run : undefined;
+  const sub = vrun
+    ? `Vigil · wave ${vrun.wave} · ${vrun.felled} felled`
+    : gv
     ? `Gauntlet · floor ${gv.floor + 1} of ${gv.floors} · ${gv.moon}`
     : mode === 'proof'
       ? 'Prove your trial: clear it yourself'
@@ -317,6 +347,11 @@ function Play(props: {
         {gv && (
           <span className="ways-pill" title="Lives left in this run">
             {gv.lives} {gv.lives === 1 ? 'life' : 'lives'}
+          </span>
+        )}
+        {vrun && (
+          <span className="ways-pill" title="Lamps still lit">
+            {puzzle.lamps.length} {puzzle.lamps.length === 1 ? 'lamp' : 'lamps'}
           </span>
         )}
         {mode === 'daily' && data && (
@@ -363,7 +398,7 @@ function Play(props: {
                 {willFall}/{enemiesTotal} monsters fall
               </span>
               <span className={heroesHit ? 'bad' : 'good'}>{heroesHit ? `${heroesHit} hero struck` : 'Heroes safe'}</span>
-              {puzzle.lamps.length > 0 && <span className={lampsOut ? 'bad' : 'good'}>{lampsOut ? 'Lamp goes out' : 'Lamp lit'}</span>}
+              {puzzle.lamps.length > 0 && <span className={lampsOut ? 'bad' : 'good'}>{lampsText}</span>}
             </span>
           ) : (
             <>
@@ -371,7 +406,7 @@ function Play(props: {
                 {willFall}/{enemiesTotal} monsters fall
               </span>
               <span className={heroesHit ? 'bad' : 'good'}>{heroesHit ? `${heroesHit} hero struck` : 'Heroes safe'}</span>
-              {puzzle.lamps.length > 0 && <span className={lampsOut ? 'bad' : 'good'}>{lampsOut ? 'Lamp goes out' : 'Lamp lit'}</span>}
+              {puzzle.lamps.length > 0 && <span className={lampsOut ? 'bad' : 'good'}>{lampsText}</span>}
             </>
           )}
         </div>
@@ -406,7 +441,7 @@ function Play(props: {
       {/* Always present outside the warm-up, so the board above does not move when a hint comes or goes. */}
       {mode !== 'warmup' && <div className="hint muted">{hint}</div>}
 
-      <div className="heroes">
+      <div className={`heroes${puzzle.heroes.length >= 3 ? ' three' : ''}`}>
         {puzzle.heroes.map((h) => {
           const done = t.committed.acted.includes(h.id);
           const fallen = t.committed.lost.some((l) => l.id === h.id);
@@ -453,7 +488,10 @@ function Play(props: {
           onReload={props.gauntlet.onReload}
         />
       )}
-      {phase === 'result' && result && mode !== 'gauntlet' && (
+      {phase === 'result' && result && mode === 'vigil' && props.vigil && (
+        <VigilSheet res={result.vigil ?? null} onContinue={(v) => props.vigil!.onView(v)} onReload={props.vigil.onReload} />
+      )}
+      {phase === 'result' && result && mode !== 'gauntlet' && mode !== 'vigil' && (
         <ResultSheet
           mode={mode}
           puzzle={puzzle}
@@ -471,6 +509,7 @@ function Play(props: {
           joined={joined}
           onForge={props.onForge}
           onGauntlet={props.onGauntlet}
+          onVigil={props.onVigil}
           onPublish={props.onPublish ? (title: string) => props.onPublish!(t.actions, title) : undefined}
           onBackToForge={props.onBackToForge}
           proofWays={props.proofWays}
@@ -588,6 +627,106 @@ function GauntletRun(props: { data: InitResponse; toast: (m: string) => void; on
   );
 }
 
+/**
+ * The Vigil around the board: loads tonight's run, shows the intro, plays wave after wave, and ends on the summary. A
+ * signed-in run is kept by the server, which builds every next wave itself; a logged-out run is played on this device
+ * with the same rules and kept nowhere.
+ */
+function VigilRun(props: { toast: (m: string) => void; onExit: () => void }) {
+  const [view, setView] = useState<VigilView | null>(null);
+  const [startedDay, setStartedDay] = useState<number | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [chalked, setChalked] = useState(false);
+  const [reloads, setReloads] = useState(0);
+  const load = useCallback(() => {
+    setErr(null);
+    api
+      .vigil()
+      .then(setView)
+      .catch((e: Error) => setErr(e.message));
+  }, []);
+  useEffect(() => {
+    api
+      .vigil()
+      .then(setView)
+      .catch((e: Error) => setErr(e.message));
+    journey.interaction('vigil_open');
+  }, []);
+  // After a wave that was not saved: a signed-in run is read back from the server; a logged-out one stays as it is.
+  const reopen = (cur: VigilView) => {
+    if (!cur.saved) {
+      setView({ ...cur });
+      setReloads((n) => n + 1);
+      return;
+    }
+    api
+      .vigil()
+      .then((next) => {
+        setView(next);
+        setReloads((n) => n + 1);
+      })
+      .catch((e: Error) => setErr(e.message));
+  };
+
+  if (err) {
+    return (
+      <div className="center-msg">
+        <Moon size={80} />
+        <p>The night is clouded over: {err}</p>
+        <button className="btn primary" onClick={load}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!view) {
+    return (
+      <div className="center-msg">
+        <Moon size={80} />
+        <p className="muted">Lighting the lamps…</p>
+      </div>
+    );
+  }
+  if (view.run.over) {
+    const chalk = async () => {
+      setBusy(true);
+      try {
+        props.toast((await api.vigilChalk()).message);
+        setChalked(true);
+        journey.interaction('vigil_chalk');
+      } catch (e) {
+        props.toast((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    };
+    return <VigilSummary view={view} onChalk={chalk} chalked={chalked} busy={busy} onExit={props.onExit} />;
+  }
+  if (startedDay !== view.day) return <VigilIntro view={view} onBegin={() => setStartedDay(view.day)} onExit={props.onExit} />;
+  const v = view;
+  const strike = async (actions: Action[]): Promise<VigilStrikeResponse | null> => {
+    if (!v.saved) {
+      const r = vigilStrike(v.run, actions);
+      if (r.type === 'error') return (props.toast(r.message), null);
+      return { type: 'vigil-strike', result: r.result, view: { ...v, run: r.run } };
+    }
+    return api.vigilStrike({ actions, wave: v.run.wave, day: v.day }).catch((e: Error) => (props.toast(e.message), null));
+  };
+  return (
+    <Play
+      key={`vigil-${v.day}-${v.run.wave}-${reloads}`}
+      data={null}
+      puzzle={v.run.puzzle}
+      mode="vigil"
+      onData={() => undefined}
+      onBeginDaily={props.onExit}
+      toast={props.toast}
+      vigil={{ view: v, onStrike: strike, onView: setView, onReload: () => reopen(v) }}
+    />
+  );
+}
+
 const DRAFT_KEY = 'forewarned:forgeDraft';
 
 function loadDraft(): Puzzle {
@@ -612,8 +751,10 @@ function App() {
   const [data, setData] = useState<InitResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
-  // gauntlet.html opens straight into the Gauntlet (the feed card's second button); game.html opens the day's trial.
-  const [view, setView] = useState<'play' | 'forge' | 'gauntlet'>(document.body.dataset.mode === 'gauntlet' ? 'gauntlet' : 'play');
+  // gauntlet.html and vigil.html open straight into those modes (the feed card's other buttons); game.html opens the
+  // day's trial.
+  const startView = document.body.dataset.mode === 'gauntlet' ? 'gauntlet' : document.body.dataset.mode === 'vigil' ? 'vigil' : 'play';
+  const [view, setView] = useState<'play' | 'forge' | 'gauntlet' | 'vigil'>(startView);
   const [draft, setDraft] = useState<Puzzle>(loadDraft);
   const [proofWays, setProofWays] = useState(0);
   const toast = useToast();
@@ -651,6 +792,10 @@ function App() {
     setView('gauntlet');
     journey.interaction('gauntlet_from_win');
   };
+  const openVigil = () => {
+    setView('vigil');
+    journey.interaction('vigil_from_win');
+  };
   const publish = async (actions: Action[], title: string) => {
     const res = await api.forge(draft, actions, title);
     journey.interaction('forge_posted');
@@ -679,6 +824,8 @@ function App() {
     );
   } else if (view === 'gauntlet') {
     body = <GauntletRun data={data} toast={toast.show} onExit={() => setView('play')} />;
+  } else if (view === 'vigil') {
+    body = <VigilRun toast={toast.show} onExit={() => setView('play')} />;
   } else if (view === 'forge') {
     body = (
       <ForgeEditor
@@ -723,6 +870,7 @@ function App() {
         toast={toast.show}
         onForge={data.me.username ? openForge : undefined}
         onGauntlet={mode === 'daily' ? openGauntlet : undefined}
+        onVigil={mode === 'daily' ? openVigil : undefined}
       />
     );
   }
