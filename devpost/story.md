@@ -20,7 +20,7 @@ For players who want more, the daily Gauntlet runs six trials in a row with thre
 
 The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
-On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now. By 6 December r/Foefall had logged 86 plays across its first 22 trials (mine included; tries are unlimited, and 84 of those plays ended in a clear), 41 of their 44 ways found, 33 chalk marks and the first trial from the in-game builder, which I made and another redditor cleared and chalked the next day; it became the first Sunday community pick.
+On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now. By 6 December r/Foefall had logged 86 plays across its first 22 trials, mine included, and 84 ended in a clear (tries are unlimited). Players had found 41 of the 44 ways and left 33 chalk marks. The first trial from the in-game builder is mine; another redditor cleared and chalked it the next day, and it became the first Sunday community pick.
 
 ## Built from player feedback
 
@@ -64,7 +64,7 @@ More monsters and heroes so the boards keep changing, and a longer multi-turn mo
 
 ## Why it fits Best Ported Daily Game
 
-The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
+The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 
 - **Delightful UX:** a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses. It fits the post on phone and desktop.
 - **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.

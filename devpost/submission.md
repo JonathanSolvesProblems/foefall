@@ -26,7 +26,8 @@ This is a port. Foefall brings the world, nations, hero classes, creatures and s
 ## About the project (the story)
 
 The full story is in `devpost/story.md`, revised on 6 December after a cold judge read (opening, numbers, dates),
-and pasted into Devpost the same day (`tmp/dp/story-new.js`, generated from the file). Numbers are from the `[stats]` line the app logs on install, 6 December
+and pasted into Devpost the same day (`tmp/dp/story-new.js`, generated from the file). A voice pass later that day
+changed two sentences in the file only: re-paste on 8 December together with the numbers refresh. Numbers are from the `[stats]` line the app logs on install, 6 December
 (86 plays, 84 clears, 41 of 44 ways, 33 chalk marks, 1 builder trial, across #1 to #22; #15 at 17 players).
 
 ## Player quote (for the story, once confirmed)
@@ -38,7 +39,7 @@ and pasted into Devpost the same day (`tmp/dp/story-new.js`, generated from the 
 ## Why it fits Best Ported Daily Game
 
 ```
-The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
+The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 Delightful UX: a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses; it fits the post on phone and desktop.
 Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.
 Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
