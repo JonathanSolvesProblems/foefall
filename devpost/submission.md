@@ -13,7 +13,7 @@ Foefall
 ## Elevator pitch (200 characters max)
 
 ```
-Every monster shows where it will strike. Make them strike each other. A daily tactics puzzle ported from my MMO Orvandel, where the subreddit hunts every way to win.
+Every monster shows where it will strike. Make them strike each other. One turn, a new board daily, and the subreddit races to find every way to win. Ported from my MMO, Orvandel.
 ```
 
 ## Port note (the form asks ports to say so)
@@ -24,9 +24,9 @@ This is a port. Foefall brings the world, nations, hero classes, creatures and s
 
 ## About the project (the story)
 
-The full story, as entered on Devpost on 2 December, is in `devpost/story.md`. Numbers in it are from the
-`Foefall: community stats` mod menu on 2 December (75 plays, 73 clears, 32 of 38 ways, 26 chalk marks across #1 to #19).
-Refresh them on 6 December the same way before submitting.
+The full story is in `devpost/story.md`, revised on 6 December after a cold judge read (opening, numbers, dates).
+Re-paste it into Devpost's story field. Numbers are from the `[stats]` line the app logs on install, 6 December
+(86 plays, 84 clears, 41 of 44 ways, 33 chalk marks, 1 builder trial, across #1 to #22; #15 at 17 players).
 
 ## Player quote (for the story, once confirmed)
 
@@ -37,9 +37,9 @@ Refresh them on 6 December the same way before submitting.
 ## Why it fits Best Ported Daily Game
 
 ```
-The prize asks for the best daily game built on a developer's existing IP. Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle native to Reddit.
-Delightful UX: a one-move warm-up, a live forecast on every tap, free undo, and a nudge after three misses; it fits the post on phone and desktop.
-Polish: 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules.
+The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
+Delightful UX: a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses; it fits the post on phone and desktop.
+Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.
 Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
 Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet run, and a Sunday community pick of the best player-built trial.
 ```
@@ -68,7 +68,7 @@ in number order on 2 December. Thumbnail: today's feed card at 3:2 (`tmp/dp/thum
 
 ## Credits (also in the app's help sheet and the README)
 
-Icons from game-icons.net by Lorc, Delapouite, Caro Asercion and DarkZaitzev (CC BY 3.0). Fonts: Cormorant Unicase and Alegreya Sans (SIL Open Font License). The board, moon and app icon are drawn in code.
+Icons from game-icons.net by Lorc, Delapouite, Caro Asercion and DarkZaitzev (CC BY 3.0). Fonts: Cormorant Unicase and Alegreya Sans (SIL Open Font License). The board, moon, terrain and app icon are drawn in code.
 
 ## Additional info (as entered)
 

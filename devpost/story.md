@@ -1,36 +1,38 @@
-**This is a port.** Foefall brings the world, nations, hero classes, creatures and signature combat mechanic of Orvandel, my browser MMORPG ([play.jonathansolvesproblems.com](https://play.jonathansolvesproblems.com)), to Reddit as a daily game. I own Orvandel and all of its IP. The Devvit app was built new for this hackathon from 15 November 2026.
+Every monster shows where it will strike. You get one turn to make those strikes land on each other.
 
-**Try it:** open [r/Foefall](https://www.reddit.com/r/Foefall/) and tap Begin on the pinned post. It plays inside the post on phone or desktop, and no account is needed to play.
+**Try it:** open [r/Foefall](https://www.reddit.com/r/Foefall/) and tap Begin on the pinned post. It plays inside the post on phone or desktop, a trial takes a couple of minutes, and no account is needed to play.
+
+Foefall is a port of Orvandel, my browser MMORPG ([play.jonathansolvesproblems.com](https://play.jonathansolvesproblems.com)): its world, nations, hero classes, creatures and its mechanic of attacks marked before they land, rebuilt for Reddit as a daily game. I own Orvandel and all of its IP, and I built the Devvit app on my own, new for this hackathon, from 15 November 2026.
 
 ## Inspiration
 
-In Orvandel, the MMO I have been building, the big attacks are marked on the ground before they land. You see the circle, the cone, the line, and you step out. Foefall turns that around: one board, one turn, every strike marked in advance, and the only way to win is to make the monsters hit each other.
+In Orvandel, the MMO I have been building, the big attacks are marked on the ground before they land. You see the circle, the cone, the line, and you step out. Foefall turns that around: you get a single turn on a small board where every strike is already marked, and the only way to win is to make the monsters hit each other.
 
 ## What it does
 
-A new trial goes up in the subreddit every day and is pinned to the top. Each monster shows the tiles it will strike: the Duskfield Wolf bites the tile it faces, the Thornback Boar shakes thorns on all four sides, the Shardrunner Thief throws a knife at the first thing in its path, the Cinder Acolyte calls fire two tiles ahead. Your heroes each move once and use one ability: shove, hurl, drag, swap, or drop a falling star. Then you press Strike and every monster strikes at the same moment. Clear the board with every hero standing and every lamp lit.
+A new trial goes up in the subreddit every day and is pinned to the top. Each monster shows the tiles it will strike: the Duskfield Wolf bites the tile it faces, the Thornback Boar shakes thorns on all four sides, the Shardrunner Thief throws a knife at the first thing in its path, the Cinder Acolyte calls fire down in a cross two tiles ahead. Some boards have lamps, which must not be struck. Your heroes each move once and use one ability: shove, hurl, drag, swap, or drop a falling star. Then you press Strike and every monster strikes at the same moment. Clear the board with every hero standing and every lamp lit.
 
 A forecast above the board updates on every tap, so you always see who will fall before you commit. Hold a finger on any monster (or point at it with a mouse) to light up its strike, and hold a target to preview what your hero's ability will do. Undo is free; only Strike counts as a try. First-time players get a one-move warm-up with hints, and after three failed tries you can ask for a first step: one hero's opening move from a way you have not found yet, marked on the board.
 
-Most trials can be won more than one way, and that is the Reddit part. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your name, try count and ways found, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
+Most trials can be won more than one way, so the subreddit hunts them together. The post shows how many ways the subreddit has found, and the first redditor to find each way gets their name and avatar on it. After a clear you can leave a chalk mark in the day's thread (your name, try count and ways found, with no spoiler), pick one of Orvandel's four nations for your flair, and build a trial of your own: place the monsters, check it with the solver, clear it yourself to prove it, and post it for everyone to hunt. Every Sunday the week's best-liked player trial goes up again as the community pick.
 
 For players who want more, the daily Gauntlet runs six trials in a row with three lives, one run a day and no forecast, so you read the board yourself. Everyone gets the same six floors, and the deepest runs go on the day's board.
 
 The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
-On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" By 2 December r/Foefall had logged 75 plays and 73 clears across its first 19 trials, 32 of their 38 ways found, 26 chalk marks and the first player-built trial, which another redditor cleared and chalked the next day.
+On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now. By 6 December r/Foefall had logged 86 plays across its first 22 trials (mine included; tries are unlimited, and 84 of those plays ended in a clear), 41 of their 44 ways found, 33 chalk marks and the first trial from the in-game builder, which I made and another redditor cleared and chalked the next day; it became the first Sunday community pick.
 
 ## Built from player feedback
 
-The r/IntoTheBreach post reached 2.7K views and 16 comments. These requests, there and on r/Devvit, each shipped the same day:
+The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit, shipped on 30 November and 1 December (the commits are in the public repo):
 
-- **u/HitcherUK:** "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." Point at anything, or tap or hold it on a phone, and the line under the board says what it is and who strikes that tile, while that monster's strike lights up and the rest dim.
+- **u/HitcherUK:** "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." Point at anything, or tap or hold it on a phone, and the info line says what it is and who strikes that tile, while that monster's strike lights up and the rest dim.
 - **u/SurprisingJack**, who had played every trial: "I wish there was also a progression mode. I just love rogue likes so much." That became the Gauntlet.
 - **u/Taek-D**, another hackathon builder, played #16 and called the live preview line before Strike "the best part: it turns guessing into planning", then asked for "a ghost preview of where both pieces end up" for the Hexweaver's swap. Holding a ringed target now shows the board and the forecast after the ability, before you use it.
 - **u/Cloudy_Customer** said it "didn't feel very intuitive" and said where: the preview hid a monster's description, "Falls when you press Strike" read as if the monster fell on its own, and the rock and chasm tiles looked like decoration. The preview moved above the board, a falling monster now names the strike that fells it ("Struck by the Boar and the Acolyte, so it falls."), and rocks became boulders and chasms glowing pits.
 - **u/megaglacial**, an Into the Breach player, missed that game's punishing edge. The daily stays readable, and the Gauntlet became the hard mode: it shows every strike, but no forecast.
 
-Each of them is thanked by name in the game's help sheet.
+Each of them is thanked by name in the game's help sheet, along with u/star75legacy, whose multi-turn idea is in What's next.
 
 ## How I built it
 
@@ -50,7 +52,7 @@ A playtest on a real phone showed that tapping your second hero, with the first 
 
 - 120 days of trials, each checked by the solver, with `npm test` re-solving every one and playing every way by taps.
 - Played end to end on a real Galaxy S24 in the Reddit app, from the feed card to a win and a chalk mark in the thread.
-- On its first shared day, the subreddit found every way through the trial within hours.
+- On the day I first shared it, the subreddit found all five ways through that day's trial.
 
 ## What I learned
 
@@ -58,14 +60,14 @@ Players read a board faster when every threat is on screen at once. The forecast
 
 ## What's next for Foefall
 
-More monsters and heroes so the boards keep changing, and a longer multi-turn mode a player suggested, beside the one-turn daily. Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreach players who tried it back for the daily streak. The season file already runs to 14 March 2027.
+More monsters and heroes so the boards keep changing, and a longer multi-turn mode a player suggested, beside the one-turn daily. Turn on discovery for r/Foefall once judging ends, and invite the r/IntoTheBreach players who tried it back for the daily streak. The season file already runs to 14 March 2027, and the generator and solver make the next season with no hand work.
 
 ## Why it fits Best Ported Daily Game
 
-The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle native to Reddit.
+The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 
 - **Delightful UX:** a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses. It fits the post on phone and desktop.
-- **Polish:** 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five rounds of player feedback shipped.
+- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and five player requests shipped.
 - **Reddit-y:** the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
 - **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, and a Sunday community pick of the best player-built trial.
 
