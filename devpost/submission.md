@@ -27,7 +27,7 @@ This is a port. Foefall brings the world, nations, hero classes, creatures and s
 
 The full story is in `devpost/story.md`, revised on 6 December after a cold judge read (opening, numbers, dates),
 and pasted into Devpost the same day (`tmp/dp/story-new.js`, generated from the file). A voice pass later that day
-changed two sentences in the file only: re-paste on 8 December together with the numbers refresh. Numbers are from the `[stats]` line the app logs on install, 6 December
+changed two sentences, re-pasted and read back the same evening, so Devpost matches the file. Numbers are from the `[stats]` line the app logs on install, 6 December
 (86 plays, 84 clears, 41 of 44 ways, 33 chalk marks, 1 builder trial, across #1 to #22; #15 at 17 players).
 
 ## Player quote (for the story, once confirmed)

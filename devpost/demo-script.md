@@ -21,6 +21,26 @@ Nations and the long first-finder beat are shortened to make room.
 
 The final shot is the result landing in Reddit itself, not a number on a card.
 
+## v3 narration (6 December): same shots and timing, said the way I'd say it
+
+About 145 words, the same as v2, so the shots and the edit plan stay as they are. The changes: "you" while playing (the
+viewer is the player), "I" for what I did, shorter spoken sentences, nothing that sounds read.
+
+| Time | Narration |
+|---|---|
+| 0:00 | I've been building an MMO, Orvandel, where big attacks show on the ground before they hit. Foefall flips that into a daily puzzle on Reddit. |
+| 0:08 | New one every day. Easy on Monday, harder through the week. |
+| 0:12 | Every monster shows where it's going to hit, and you make them hit each other. Hold anything to see what it does, and the bar up top shows who falls before you strike. |
+| 0:23 | Whoever finds a way to win first gets their name on it. |
+| 0:27 | I posted it on r/IntoTheBreach, and players told me what was missing: hover tips, a harder mode, a clearer board. I shipped each one the same day. |
+| 0:38 | The harder mode is the Gauntlet. Six boards, three lives, no forecast. |
+| 0:42 | You can build trials for each other too. |
+| 0:45 | And one tap posts your result in the thread, no spoilers. Thanks to everyone who played. New one tomorrow. |
+
+Another way to get there, often more natural than any script: talk through the game unscripted for two or three
+minutes, as if showing a friend, using the beats above as a loose order. Then the best phrases get cut to 59 seconds
+from the transcript, and the shots are fitted to them as before.
+
 ## Filming notes
 
 - Most shots reuse v1's clips in `broll/`. Two are new: the hold and preview on a real board, and the Gauntlet. Capture
