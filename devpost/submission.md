@@ -1,8 +1,9 @@
 # Foefall: Devpost submission
 
 Draft on Devpost: submission 1331470, steps 1 to 3 filled on 2 December 2026 (name, pitch, thumbnail, story, 11 tags,
-5 links, 13 gallery images with captions, prize opt-ins, port answer). Not submitted. Still open: the video link, the
-terms box and Submit, and a numbers refresh on 6 December. Final values go in the fenced blocks only.
+5 links, 13 gallery images with captions, prize opt-ins, port answer). On 6 December the revised story and pitch below
+were pasted in and read back after a reload. Not submitted. Still open: the video link (Jonathan uploads to YouTube),
+the terms box and Submit. Deadline extended to 9 December. Final values go in the fenced blocks only.
 
 ## Project name
 
@@ -24,8 +25,8 @@ This is a port. Foefall brings the world, nations, hero classes, creatures and s
 
 ## About the project (the story)
 
-The full story is in `devpost/story.md`, revised on 6 December after a cold judge read (opening, numbers, dates).
-Re-paste it into Devpost's story field. Numbers are from the `[stats]` line the app logs on install, 6 December
+The full story is in `devpost/story.md`, revised on 6 December after a cold judge read (opening, numbers, dates),
+and pasted into Devpost the same day (`tmp/dp/story-new.js`, generated from the file). Numbers are from the `[stats]` line the app logs on install, 6 December
 (86 plays, 84 clears, 41 of 44 ways, 33 chalk marks, 1 builder trial, across #1 to #22; #15 at 17 players).
 
 ## Player quote (for the story, once confirmed)
