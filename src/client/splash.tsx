@@ -92,7 +92,12 @@ function Splash() {
                 </div>
                 <div className="display splash-day">{data.forge ? data.forge.title || 'A trial by a redditor' : `#${data.day} · ${data.moon}`}</div>
                 <div className="splash-feel">{data.feel}</div>
-                <p className="splash-rule">Every monster shows where it will strike. Make them strike each other.</p>
+                {/* A community pick says what one is: players asked ("What's a community pick?"). */}
+                <p className="splash-rule">
+                  {data.forge?.pick
+                    ? 'The week’s best-liked trial built by a player, posted again on Sunday. Make the monsters strike each other.'
+                    : 'Every monster shows where it will strike. Make them strike each other.'}
+                </p>
                 <ul className="splash-stats">
                   {c && c.players > 0 ? (
                     <li>

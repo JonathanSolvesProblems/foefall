@@ -446,7 +446,8 @@ export function ResultSheet(p: ResultProps) {
           <>
             <h3>Make one for the subreddit</h3>
             <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
-              Build your own trial. Clear it to prove it can be won, then post it for everyone to hunt.
+              Build your own trial. Clear it to prove it can be won, then post it for everyone to hunt. The week’s
+              best-liked one goes up again on Sunday as the community pick.
             </p>
             <div className="row">
               <button className="btn" onClick={p.onForge}>
@@ -556,6 +557,12 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
           A creature shoved into rock, a lamp or another creature takes 1.
           Shoved or dragged over a chasm, it falls. Monsters with two red pips
           need two hits. Undo is free; only Strike counts as a try.
+        </p>
+        <h3>Trials by players</h3>
+        <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+          Clear a trial and the win card lets you build your own and post it.
+          Every Sunday the week’s best-liked one goes up again as the community
+          pick.
         </p>
         <h3>Shaped by players</h3>
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>
