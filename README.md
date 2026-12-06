@@ -8,7 +8,18 @@ Most trials can be won more than one way, and the subreddit hunts for all of the
 
 **Play it:** [r/Foefall](https://www.reddit.com/r/Foefall/). Today's trial is the pinned post at the top: open it and tap Begin. It plays inside the post, on mobile or desktop, with no account needed to play (an account saves your streak and puts your name on the ways you find).
 
-It is a port: Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and its signature mechanic (big attacks marked on the ground before they land) and turns them into a bite-sized daily game built for Reddit.
+It is a port: Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (big attacks marked on the ground before they land) and turns them into a bite-sized daily game built for Reddit.
+
+| | |
+|---|---|
+| ![Every monster shows where it will strike](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/01-every-monster-shows-where-it-will-strike.png) | ![The forecast reads every tap](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/03-the-forecast-reads-every-tap.png) |
+| Today's trial, pinned at the top of r/Foefall. It plays inside the post. | Every red tile is a strike that will land, and the forecast updates on each tap. |
+| ![The subreddit hunts every way](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/07-the-subreddit-hunts-every-way.png) | ![Built with its players](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/09-built-with-its-players.png) |
+| After a clear: the hunt for every way, with each way's first finder by name. | Players on r/IntoTheBreach asked for hover tips and a harder mode. Both shipped the same day. |
+| ![The Gauntlet: six in a row](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/10-the-gauntlet-six-in-a-row.png) | ![Build one for the subreddit](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/12-build-one-for-the-subreddit.png) |
+| The Gauntlet: six floors, three lives, one run a day, no forecast. | Build a trial for the subreddit. The solver checks it, and you clear it yourself to post it. |
+
+<sub>All 13 in [`preview/`](https://github.com/JonathanSolvesProblems/foefall/tree/main/preview). Regenerate with `npx tsx tools/gallery.ts` while `npm run local` is running.</sub>
 
 ## How to run it
 
@@ -35,7 +46,7 @@ In the subreddit, a moderator can use the menu item **Foefall: post today's tria
    - **Thornback Boar** shakes thorns onto all four sides.
    - **Shardrunner Thief** throws a knife that hits the first thing in its path (the dashed line).
    - **Cinder Acolyte** calls fire down in a cross two tiles ahead.
-2. **Move your heroes.** Tap a hero, tap a gold dot to walk, then tap a ringed target to use its ability. To use it without walking, tap a ringed target straight away, or tap the hero itself first if the target is another hero. Tapping the hero again (or Wait) ends its turn without one. Tapping another hero who has not acted switches to them. Hold a finger on anything (or point at it with a mouse), or tap a monster, lamp, rock or chasm you cannot act on, and the line under the board says what it is and who strikes that tile, and a monster's own strike lights up while the rest dim. Hold or point at a ringed target and the board previews the ability: where both pieces end up and the new forecast, in a dashed gold frame, until you tap to do it. Players asked for both the day after launch.
+2. **Move your heroes.** Tap a hero, tap a gold dot to walk, then tap a ringed target to use its ability. To use it without walking, tap a ringed target straight away, or tap the hero itself first if the target is another hero. Tapping the hero again (or Wait) ends its turn without one. Tapping another hero who has not acted switches to them. Hold a finger on anything (or point at it with a mouse), or tap a monster, lamp, rock or chasm you cannot act on, and the line under the board says what it is and who strikes that tile, and a monster's own strike lights up while the rest dim. Hold or point at a ringed target and the board previews the ability: where both pieces end up and the new forecast, in a dashed gold frame, until you tap to do it. Players asked for both on 30 November.
    - **Vanguard** (Shield Bash): shove an adjacent creature one tile.
    - **Reaver** (Hurl): throw an adjacent creature over your head to the far side.
    - **Gloamhunter** (Tetherline): hook the first creature in a line and drag it to you.
@@ -100,6 +111,7 @@ On a test subreddit (name ending in `_dev`), every upload runs a self-check on R
 | `src/server/` | Devvit Web server (Hono): API, Journeys endpoints, scheduler, menu, install trigger |
 | `src/client/` | The splash (inline in the feed) and the game (expanded), React and SVG |
 | `tools/` | Season generator, calibration, local preview, screenshot harness, icon renderer |
+| `preview/` | The 13 gallery slides, in story order (written by `tools/gallery.ts`) |
 
 ## What's next
 

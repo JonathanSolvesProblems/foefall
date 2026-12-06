@@ -4,7 +4,7 @@
 // local preview, which runs the shipped code. Re-run after re-shooting on r/Foefall and every slide re-renders.
 // Needs `npm run local`. Usage: npx tsx tools/gallery.ts
 // Output: tools/shots/gallery/N-name.png and captions.md (one fenced block per caption, nothing else in it).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { playLine as playTaps } from './play';
@@ -16,6 +16,11 @@ import { WARMUP } from '../src/shared/trials/warmup';
 const BASE = 'http://127.0.0.1:5199';
 const OUT = 'tools/shots/gallery';
 const SRC = join(OUT, 'src');
+/** Committed copies of the slides for the README (tools/shots/ is gitignored), named from each headline. */
+const PREVIEW = 'preview';
+const previewName = (n: number, headline: string) =>
+  `${String(n).padStart(2, '0')}-${headline.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
+mkdirSync(PREVIEW, { recursive: true });
 const PHONE = 'tmp/val'; // Reddit-app captures from the Galaxy S24 (adb screencap, 1080 x 2340)
 const ORVANDEL = 'C:/Users/Jon_A/OneDrive/Desktop/Projects/Time4/EpicMMO/preview/03-first-fight-telegraph.jpg';
 const W = 1500;
@@ -347,6 +352,8 @@ for (const [i, s] of SLIDES.entries()) {
   await page.waitForTimeout(150);
   const file = join(OUT, `${n}-${s.name}.png`);
   await page.screenshot({ path: file });
+  // The committed copy the README shows: preview/01-every-monster-shows-where-it-will-strike.png and so on.
+  copyFileSync(file, join(PREVIEW, previewName(n, s.headline)));
   console.log(`ok ${file} (caption ${s.caption.length})`);
   md.push(`## ${n}. ${s.name}`, '', '```', s.caption, '```', '');
 }
