@@ -84,6 +84,9 @@ export function Board(props: BoardProps) {
   const thieves = state.units.filter((u): u is Enemy => u.side === 'enemy' && u.mob === 'thief');
 
   const tiles = [];
+  // Boulders are drawn after the struck tiles, so a rock under a strike stays readable (u/Same_Wave_2593, 7 December:
+  // the danger hatching over the Acolyte's cross hid the two rocks under it).
+  const rocks = [];
   for (let y = 0; y < state.h; y++) {
     for (let x = 0; x < state.w; x++) {
       const t = state.tiles[y * state.w + x];
@@ -116,7 +119,7 @@ export function Board(props: BoardProps) {
           />
         );
         if (t === 'rock') {
-          tiles.push(
+          rocks.push(
             <g key={`r${x},${y}`}>
               <ellipse cx={px + 50} cy={py + 84} rx="38" ry="9" fill="#000" opacity="0.5" />
               <polygon points={at(BOULDER)} fill="url(#rock)" stroke="#1c1621" strokeWidth="3.5" strokeLinejoin="round" />
@@ -188,6 +191,8 @@ export function Board(props: BoardProps) {
           />
         ));
       })}
+
+      {rocks}
 
       {/* The thief's knife flies until it hits something */}
       {props.strikes.length > 0 &&

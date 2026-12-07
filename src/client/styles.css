@@ -412,6 +412,17 @@ button {
   }
 }
 
+/* One hero, or a desktop-wide window: the card has the room to say what the ability does, whatever the height
+   (u/Same_Wave_2593, 7 December: on desktop the card said "Unwrite" and nothing about what Unwrite does). */
+.heroes.one .hero-card .blurb {
+  display: block;
+}
+@media (min-width: 560px) {
+  .hero-card .blurb {
+    display: block;
+  }
+}
+
 /* Three heroes (the Broken Moon and the Vigil): each card stacks its badge over the words and leaves the blurb to the
    hint line, so the longest name (Shardcaller) still fits on a narrow phone. */
 .heroes.three .hero-card {

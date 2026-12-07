@@ -152,6 +152,33 @@ export async function communityStats(kv: KV, season: readonly SeasonDay[], fromD
   return { days, built, line };
 }
 
+/**
+ * Who keeps coming back, from the game's own records: every redditor on any day's board of first clears, with the
+ * number of days they cleared the day's trial on its own day (archive replays do not count), their best streak, the
+ * streak at their last clear and the day of it. The boards hold usernames and the player records are keyed by user id,
+ * so `idOf` resolves one to the other. For the developer's log only; the boards themselves are public on every post.
+ */
+export async function returningPlayers(kv: KV, fromDay: number, toDay: number, idOf: (username: string) => Promise<string | null>) {
+  const trials = new Map<string, number>();
+  for (let day = fromDay; day <= toDay; day++) {
+    for (const r of await kv.zRange(K.board(day), 0, 9999, { by: 'rank' })) trials.set(r.member, (trials.get(r.member) ?? 0) + 1);
+  }
+  const players = await Promise.all(
+    [...trials].map(async ([name, n]) => {
+      const id = await idOf(name).catch(() => null);
+      const u = id ? await kv.hGetAll(K.user(id)) : {};
+      return { name, trials: n, onTheDay: num(u.total), best: num(u.best), streak: num(u.streak), last: num(u.last) };
+    })
+  );
+  players.sort((a, b) => b.onTheDay - a.onTheDay || b.trials - a.trials);
+  const atLeast = (n: number) => players.filter((p) => p.onTheDay >= n).length;
+  const line =
+    `${players.length} redditors cleared a trial (days ${fromDay}-${toDay}); cleared the day's own trial on its day on ` +
+    `2+ days: ${atLeast(2)}, 3+: ${atLeast(3)}, 5+: ${atLeast(5)}, 7+: ${atLeast(7)}. Each: name days-on-the-day/best streak/streak at last clear/last day/trials cleared: ` +
+    players.map((p) => `${p.name} ${p.onTheDay}/${p.best}/${p.streak}/#${p.last}/${p.trials}`).join('; ');
+  return { players, line };
+}
+
 async function loadCommunity(kv: KV, s: SeasonDay, myWays: string[]): Promise<Community> {
   const day = s.day;
   const [stats, ways, counts, nations, top, info] = await Promise.all([

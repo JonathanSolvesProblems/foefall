@@ -5,6 +5,7 @@ import { solve } from './engine/solver';
 import {
   claimChalk,
   communityStats,
+  returningPlayers,
   forgetForge,
   loadForge,
   loadInit,
@@ -251,5 +252,22 @@ describe('community stats', () => {
     expect(s.days[0]).toMatchObject({ day: 3, players: 0, solvers: 0 });
     expect(s.line).toContain('2 plays, 1 clears');
     expect(s.line).not.toContain('one');
+  });
+
+  it('count who came back: days cleared on the day itself, not archive replays', async () => {
+    const kv = memoryKV();
+    const [w3, w4] = [(await winningLine(3)).ways[0]!.line, (await winningLine(4)).ways[0]!.line];
+    // u/one clears day 3 on day 3 and day 4 on day 4; u/two clears day 4 on day 4, then day 3 from the archive.
+    await recordAttempt(kv, season, { day: 3, today: 3, nowMs: dayStart(3) + 60_000, who: who('one'), actions: w3 });
+    await recordAttempt(kv, season, { day: 4, today: 4, nowMs: dayStart(4) + 60_000, who: who('one'), actions: w4 });
+    await recordAttempt(kv, season, { day: 4, today: 4, nowMs: dayStart(4) + 90_000, who: who('two'), actions: w4 });
+    await recordAttempt(kv, season, { day: 3, today: 4, nowMs: dayStart(4) + 120_000, who: who('two'), actions: w3 });
+    const r = await returningPlayers(kv, 1, 4, async (name) => `t2_${name}`);
+    expect(r.players).toEqual([
+      { name: 'one', trials: 2, onTheDay: 2, best: 2, streak: 2, last: 4 },
+      { name: 'two', trials: 2, onTheDay: 1, best: 1, streak: 1, last: 4 },
+    ]);
+    expect(r.line).toContain('2 redditors cleared a trial');
+    expect(r.line).toContain('2+ days: 1,');
   });
 });

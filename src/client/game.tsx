@@ -23,6 +23,8 @@ import { sfx } from './lib/sfx';
 import { useTrial } from './lib/useTrial';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// A mouse can hover to preview as well as hold, so the hint says both there (u/Same_Wave_2593, 7 December).
+const CAN_HOVER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 function useToast() {
   const [msg, setMsg] = useState<string | null>(null);
@@ -310,7 +312,7 @@ function Play(props: {
         ? `${c.ability}: tap a ringed target, or tap the ${c.name} again to ${here ? 'end its turn here' : 'stay there'}.`
         : `Nothing to reach from here. Tap the ${c.name} again to stay, or pick another dot.`
       : t.targetTiles.length > 0
-        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target.${allies || ' Hold one to see what it does.'}`
+        ? `${c.name}: walk to a gold dot, or use ${c.ability} on a ringed target.${allies || (CAN_HOVER ? ' Hover or hold one to see what it does.' : ' Hold one to see what it does.')}`
         : `${c.name}: walk to a gold dot. ${t.allyTargetsHidden ? `To use ${c.ability} on another hero, tap the ${c.name} first.` : c.blurb}`;
   }
   // A nudge shows until its hero has acted; its words replace the hint unless another hero is selected.
@@ -441,7 +443,7 @@ function Play(props: {
       {/* Always present outside the warm-up, so the board above does not move when a hint comes or goes. */}
       {mode !== 'warmup' && <div className="hint muted">{hint}</div>}
 
-      <div className={`heroes${puzzle.heroes.length >= 3 ? ' three' : ''}`}>
+      <div className={`heroes${puzzle.heroes.length >= 3 ? ' three' : puzzle.heroes.length === 1 ? ' one' : ''}`}>
         {puzzle.heroes.map((h) => {
           const done = t.committed.acted.includes(h.id);
           const fallen = t.committed.lost.some((l) => l.id === h.id);

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { TriggerResponse, UiResponse } from '@devvit/web/shared';
 import { context, reddit, redis } from '@devvit/web/server';
-import { communityStats, forgetForge } from '../../shared/game';
+import { communityStats, forgetForge, returningPlayers } from '../../shared/game';
 import { kv, season, today } from '../core/context';
 import { forgetChalkThread } from '../core/chalkthread';
 import { forgetForgePost, postCommunityPick } from '../core/picks';
@@ -58,6 +58,13 @@ internal.post('/triggers/on-app-upgrade', async (c) => {
     console.log(`[stats] r/${context.subredditName} (${members} members) ${(await communityStats(kv, season, 1, today())).line} ${gauntlet}`);
   } catch (e) {
     console.error('[stats] failed', e);
+  }
+  // Who keeps coming back (days each redditor cleared the day's trial on its day, and their streaks), for the write-up.
+  try {
+    const idOf = async (name: string) => (await reddit.getUserByUsername(name))?.id ?? null;
+    console.log(`[players] r/${context.subredditName} ${(await returningPlayers(kv, 1, today(), idOf)).line}`);
+  } catch (e) {
+    console.error('[players] failed', e);
   }
   // Test subreddits only: prove the game works end to end on Reddit's own Redis after every upload.
   if (context.subredditName.toLowerCase().endsWith('_dev')) {

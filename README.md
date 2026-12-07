@@ -127,7 +127,7 @@ On a test subreddit (name ending in `_dev`), every upload runs a self-check on R
 ## Credits
 
 - World, nations, classes and creatures: Orvandel, by Jonathan Andrei.
-- Shaped by players in its first days: u/HitcherUK (hover tips), u/SurprisingJack (the Gauntlet and the Vigil), u/Taek-D (the ability preview), u/Cloudy_Customer (a clearer board and terrain), u/megaglacial (the Gauntlet's hard mode) and u/star75legacy (more than one turn, now the Vigil).
+- Shaped by players in its first days: u/HitcherUK (hover tips), u/SurprisingJack (the Gauntlet and the Vigil), u/Taek-D (the ability preview), u/Cloudy_Customer (a clearer board and terrain), u/megaglacial (the Gauntlet's hard mode), u/star75legacy (more than one turn, now the Vigil) and u/Same_Wave_2593 (each ability explained on its hero card, rocks drawn above the danger tint).
 - Icons: [game-icons.net](https://game-icons.net) by Lorc, Delapouite, Caro Asercion and DarkZaitzev, CC BY 3.0.
 - Fonts: Cormorant Unicase and Alegreya Sans, SIL Open Font License.
 - The board, moon, terrain and app icon are drawn in code.
