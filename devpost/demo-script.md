@@ -37,6 +37,28 @@ viewer is the player), "I" for what I did, shorter spoken sentences, nothing tha
 | 0:42 | You can build trials for each other too. |
 | 0:45 | And one tap posts your result in the thread, no spoilers. Thanks to everyone who played. New one tomorrow. |
 
+## v4 narration (7 December): adds the Vigil
+
+About 147 words, the same length as v2 and v3. The Vigil gets a beat because it is the clearest proof the game grows
+with its players: u/SurprisingJack said on 6 December that a puzzle leaves no real choice, and the Vigil was live on
+r/Foefall that day. To make room, the play beat, the feedback beat and the close are tighter, the bar is called the
+forecast (so "no forecast" in the Gauntlet beat lands), and the thanks line goes (the Vigil beat carries that).
+
+| Time | Shot | Narration | Criterion |
+|---|---|---|---|
+| 0:00 | Orvandel, the wolf's attack marked before it lands | I've been building an MMO, Orvandel, where big attacks show on the ground before they hit. Foefall turns that into a daily puzzle on Reddit. | Port |
+| 0:09 | r/Foefall: today's post pinned, a week of moon flairs | New one every day, harder through the week. | Daily Content |
+| 0:12 | Play: hold a monster, hold a target (gold preview), the forecast, Strike | Monsters show where they'll hit, and you make them hit each other. Hold anything to see what it does, and the forecast shows who falls. | Delightful UX |
+| 0:22 | The hunt grid with first finders' names | Find a way first and it carries your name. | Reddit-y |
+| 0:25 | The three r/IntoTheBreach comments, each followed by its change | I posted it on r/IntoTheBreach. Players asked for hover tips, a harder mode, a clearer board, and each shipped the same day. | Reddit-y, Polish |
+| 0:35 | The Gauntlet: floor track, "No forecast", a floor cleared | The harder mode is the Gauntlet: six boards, three lives, no forecast. | Daily Content |
+| 0:39 | SurprisingJack's comment (`2026-12-06-surprisingjack-a-bit-boring-feedback.png`), then the Vigil: a wave sheet ("Wave 2 held ... 2 more come out of the dark"), the next board with the survivors re-aimed, the "Longest vigils tonight" board | A player on a week-long streak said a puzzle leaves no real choice. So that day I added the Vigil: one long night where whatever survives comes back next wave. | Daily Content, Reddit-y |
+| 0:50 | Build a trial, Check, post it | Build trials for each other. | Reddit-y |
+| 0:52 | Final shot: Leave a chalk mark, the reply lands in the day's thread | One tap posts your result in the thread. New one tomorrow. | Reddit-y, Daily Content |
+
+New footage needed: the Vigil beat only (capture it on r/forewarned_daily_dev or the local preview, never on r/Foefall,
+so the real board and the night's one vigil stay untouched). Every other shot is in the v2 cut.
+
 Another way to get there, often more natural than any script: talk through the game unscripted for two or three
 minutes, as if showing a friend, using the beats above as a loose order. Then the best phrases get cut to 59 seconds
 from the transcript, and the shots are fitted to them as before.

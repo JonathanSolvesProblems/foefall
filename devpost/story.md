@@ -22,11 +22,13 @@ And the Vigil is one long night on one board. Each wave is a turn on the board t
 
 The week follows the moon: gentle under the New Moon on Monday, hardest under the Broken Moon on Saturday, and many paths on Sunday.
 
-On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now. By 6 December r/Foefall had logged 86 plays across its first 22 trials, mine included, and 84 ended in a clear (tries are unlimited). Players had found 41 of the 44 ways and left 33 chalk marks. The first trial from the in-game builder is mine; another redditor cleared and chalked it the next day, and it became the first Sunday community pick.
+On 29 November, the day I shared it on r/IntoTheBreach, that day's trial had 7 players: 6 cleared it and together they found all 5 of its ways, leaving 8 chalk marks in the thread. One of them, u/HitcherUK, cleared it on try 5, came back to find a second way, and replied: "I'm hooked as you can probably tell. :)" Seventeen redditors have played that trial by now.
+
+Some of them keep coming back. u/HitcherUK has not missed a day since: on 7 December they cleared #23 on the first try, a 9-day streak. u/SurprisingJack cleared seven days in a row. Of the 20 redditors besides me who have cleared a trial, four came back for later days' trials, and three have worked through 15 or more of the 23. By 7 December r/Foefall had logged 89 plays, mine included, and 87 ended in a clear (tries are unlimited). Players had found 42 of the 45 ways and left 34 chalk marks. The first trial from the in-game builder is mine; another redditor cleared and chalked it the next day, and it became the first Sunday community pick.
 
 ## Built from player feedback
 
-The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit and in r/Foefall itself, shipped between 30 November and 6 December (the commits are in the public repo):
+The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit and in r/Foefall itself, shipped between 30 November and 7 December (the commits are in the public repo):
 
 - **u/HitcherUK:** "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." Point at anything, or tap or hold it on a phone, and the info line says what it is and who strikes that tile, while that monster's strike lights up and the rest dim.
 - **u/SurprisingJack**, who had played every trial: "I wish there was also a progression mode. I just love rogue likes so much." That became the Gauntlet.
@@ -34,6 +36,7 @@ The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. Thes
 - **u/Cloudy_Customer** said it "didn't feel very intuitive" and said where: the preview hid a monster's description, "Falls when you press Strike" read as if the monster fell on its own, and the rock and chasm tiles looked like decoration. The preview moved above the board, a falling monster now names the strike that fells it ("Struck by the Boar and the Acolyte, so it falls."), and rocks became boulders and chasms glowing pits.
 - **u/megaglacial**, an Into the Breach player, missed that game's punishing edge. The daily stays readable, and the Gauntlet became the hard mode: it shows every strike, but no forecast.
 - **u/SurprisingJack** came back a week later, on a 7-day streak, and was honest: once they had the hang of it, it was "becoming a bit boring ... because it's a puzzle, there is also no choice, and thus, no tactics", and they wondered about "a more endless approach". u/star75legacy had asked for more than one turn on launch day. That became the Vigil the same day.
+- **u/Same_Wave_2593**, another builder, cleared #23 and said the one-move warm-up "makes complete sense without Help", then named two snags: the hero card said "Unwrite" without saying what it does, and the danger hatching hid the rocks under it. Every hero card now says what its ability does on desktop too, the hint says hover or hold, and rocks are drawn above the danger tint.
 
 Each of them is thanked by name in the game's help sheet.
 
@@ -56,6 +59,7 @@ A playtest on a real phone showed that tapping your second hero, with the first 
 - 120 days of trials, each checked by the solver, with `npm test` re-solving every one and playing every way by taps.
 - Played end to end on a real Galaxy S24 in the Reddit app, from the feed card to a win and a chalk mark in the thread.
 - On the day I first shared it, the subreddit found all five ways through that day's trial.
+- A redditor who found it on r/IntoTheBreach has cleared every day's trial since, nine in a row.
 
 ## What I learned
 
@@ -70,8 +74,8 @@ More monsters and heroes so the boards keep changing, and more kinds of night in
 The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 
 - **Delightful UX:** a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses. It fits the post on phone and desktop.
-- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and six player requests shipped.
+- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and seven player requests shipped.
 - **Reddit-y:** the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
-- **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial.
+- **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial. Players come back for it: one is on a 9-day streak, another cleared seven days in a row.
 
 Icons from game-icons.net by Lorc, Delapouite, Caro Asercion and DarkZaitzev (CC BY 3.0). Fonts: Cormorant Unicase and Alegreya Sans (SIL Open Font License). The board, moon, terrain and app icon are drawn in code.
