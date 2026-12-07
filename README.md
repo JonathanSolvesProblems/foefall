@@ -8,6 +8,13 @@ Most trials can be won more than one way, and the subreddit hunts for all of the
 
 **Play it:** [r/Foefall](https://www.reddit.com/r/Foefall/). Today's trial is the pinned post at the top: open it and tap Begin. It plays inside the post, on mobile or desktop, with no account needed to play (an account saves your streak and puts your name on the ways you find).
 
+**Watch it:** the [59-second demo](https://www.youtube.com/watch?v=JVedK9vvRl8), the [Short](https://www.youtube.com/shorts/lOWL17hr1gk), and the full build write-up on [my blog](https://jonathansolvesproblems.com/blog/foefall-daily-tactics-puzzle-reddit-devvit/).
+
+| | |
+|---|---|
+| [![Foefall demo video, 59 seconds](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/video-demo.jpg)](https://www.youtube.com/watch?v=JVedK9vvRl8) | [![Foefall Short: MMO turned daily puzzle](https://raw.githubusercontent.com/JonathanSolvesProblems/foefall/main/preview/video-short.jpg)](https://www.youtube.com/shorts/lOWL17hr1gk) |
+| The demo: a trial played on Reddit, the player requests that shaped it, the Gauntlet and the Vigil. | The Short: from Orvandel to a daily Reddit puzzle. |
+
 It is a port: Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (big attacks marked on the ground before they land) and turns them into a bite-sized daily game built for Reddit.
 
 | | |
@@ -115,7 +122,7 @@ On a test subreddit (name ending in `_dev`), every upload runs a self-check on R
 | `src/server/` | Devvit Web server (Hono): API, Journeys endpoints, scheduler, menu, install trigger |
 | `src/client/` | The splash (inline in the feed) and the game (expanded), React and SVG |
 | `tools/` | Season generator, calibration, local preview, screenshot harness, icon renderer |
-| `preview/` | The 14 gallery slides, in story order (written by `tools/gallery.ts`) |
+| `preview/` | The 14 gallery slides, in story order (written by `tools/gallery.ts`), and the two video thumbnails |
 
 ## What's next
 

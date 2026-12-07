@@ -48,6 +48,8 @@ Every trial is generated backwards so it can be won: monsters placed so their st
 
 Following the Devvit Rules, every key that holds a username or avatar expires 30 days after its last write, and deleting a trial's post deletes what the app stored about it.
 
+I wrote up the build in more detail, with the demo and the Short, on [my blog](https://jonathansolvesproblems.com/blog/foefall-daily-tactics-puzzle-reddit-devvit/).
+
 ## Challenges I ran into
 
 The first rules had monsters strike one after another. Before writing a test I worked out that the last monster to strike could then never be hit, so a full clear through strikes was impossible. Making every monster strike at the same moment fixed it and made the board easier to read.

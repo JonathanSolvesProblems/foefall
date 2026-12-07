@@ -7,8 +7,11 @@ the terms box and Submit. DEADLINE: 8 December 2026, 6:00 PM PST (9:00 PM ET), r
 7 December; the "extended to 9 December" noted earlier was wrong. Final values go in the fenced blocks only.
 On 7 December the name became "Foefall | Daily tactics puzzle" (saved; 30 characters, so it shows in full on the
 gallery card) and every field was read back: pitch, 11 tags, 5 links, 13 captions and the Additional info answers
-match this file. Still on Devpost from before the Vigil: the story (re-paste `devpost/story.md`) and the 13-slide
-gallery with "N / 13" counters (the current 14 slides, with 11-vigil, are in `tools/shots/gallery/`).
+match this file. On the evening of 7 December (Edge tab 1, devpost-submission skill), everything was brought up to date
+and saved: the story re-pasted from `devpost/story.md` (12,420 characters, read back MATCH, with the blog line), the
+video link, the blog in place of the MMO as the fifth "Try it out" link, and the gallery replaced (13 old slides deleted,
+the 14 from `tools/shots/gallery/` uploaded in order, every caption read back MATCH, order checked by image match and in
+Preview). Additional info unchanged and matching. Left for Jonathan: the terms box and Submit.
 
 ## Project name
 
@@ -69,9 +72,26 @@ App listing: https://developers.reddit.com/apps/foefall
 Demo post: https://www.reddit.com/r/Foefall/comments/1y80ddm/
 Subreddit: https://www.reddit.com/r/Foefall/
 Repo: https://github.com/JonathanSolvesProblems/foefall
-Video: [X: YouTube link once the v3 video (broll/outs/foefall-demo-v3.mp4) is uploaded]
-Orvandel: https://play.jonathansolvesproblems.com
+Video: https://www.youtube.com/watch?v=JVedK9vvRl8
+Blog: https://jonathansolvesproblems.com/blog/foefall-daily-tactics-puzzle-reddit-devvit/
 ```
+
+On 7 December the blog replaced play.jonathansolvesproblems.com (the MMO) as the fifth "Try it out" link: Jonathan
+said the MMO is not where you try Foefall. The MMO link stays in Additional info as the original game the port asks for.
+
+## Video demo link
+
+```
+https://www.youtube.com/watch?v=JVedK9vvRl8
+```
+
+## Try it out: blog
+
+```
+https://jonathansolvesproblems.com/blog/foefall-daily-tactics-puzzle-reddit-devvit/
+```
+
+The Short (channel only, not in the form): https://www.youtube.com/shorts/lOWL17hr1gk
 
 ## Gallery
 
