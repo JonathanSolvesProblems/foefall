@@ -268,7 +268,12 @@ export function ResultSheet(p: ResultProps) {
   const me = p.server?.me ?? p.data?.me ?? null;
   const community = p.server?.community ?? p.data?.community ?? null;
   const total = community?.waysTotal ?? 0;
-  const mineCount = me?.ways.length ?? 0;
+  // The way just won counts as theirs even when the saved record does not have it yet (logged out, or the save
+  // failed), so a trial whose every way they hold never offers "Hunt another way" (u/saurabh42, 8 December: the
+  // card said "Hunt another way" beside "1 of 1 ways found").
+  const mineWays = new Set(me?.ways ?? []);
+  if (outcome.win && outcome.wayKey) mineWays.add(outcome.wayKey);
+  const mineCount = mineWays.size;
   const wayIndex = community
     ? community.ways.findIndex((w) => w.key === outcome.wayKey) + 1
     : 0;
@@ -413,6 +418,30 @@ export function ResultSheet(p: ResultProps) {
         ) : (
           <p className="muted next-trial">The next trial goes up in {untilNextTrial()}.</p>
         )}
+        {/* The other two modes sit right under the next steps: at the foot of the card they were a long scroll away on a
+            phone (u/saurabh42, 8 December). */}
+        {(p.onGauntlet || p.onVigil) && (
+          <>
+            <h3>The Gauntlet and the Vigil</h3>
+            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
+              {p.onGauntlet && 'The Gauntlet is six trials in a row with no forecast and three lives. '}
+              {p.onVigil && 'The Vigil is one long night on one board, with more monsters every wave. '}
+              One run of each a day.
+            </p>
+            <div className="row">
+              {p.onGauntlet && (
+                <button className="btn" onClick={p.onGauntlet}>
+                  Run the Gauntlet
+                </button>
+              )}
+              {p.onVigil && (
+                <button className="btn" onClick={p.onVigil}>
+                  Keep the Vigil
+                </button>
+              )}
+            </div>
+          </>
+        )}
         {community && (
           <>
             <h3>
@@ -429,33 +458,6 @@ export function ResultSheet(p: ResultProps) {
         )}
         {p.server?.saved && me && !me.nation && (
           <NationPicker onPick={p.onNation} busy={p.busy} />
-        )}
-        {p.onGauntlet && (
-          <>
-            <h3>Today’s Gauntlet</h3>
-            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
-              Six trials in a row, from the New Moon to the Broken Moon, with no forecast. Three lives, one run a day.
-            </p>
-            <div className="row">
-              <button className="btn" onClick={p.onGauntlet}>
-                Run the Gauntlet
-              </button>
-            </div>
-          </>
-        )}
-        {p.onVigil && (
-          <>
-            <h3>Tonight’s Vigil</h3>
-            <p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>
-              One long night on one board. Whatever lives comes back, more arrive every wave, and a lamp that goes out is
-              gone. Fell as many as you can.
-            </p>
-            <div className="row">
-              <button className="btn" onClick={p.onVigil}>
-                Keep the Vigil
-              </button>
-            </div>
-          </>
         )}
         {p.onForge && (
           <>
@@ -590,8 +592,8 @@ export function HelpSheet(props: { onClose: () => void; puzzle: Puzzle }) {
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>
           The hover tips, the Gauntlet, the Vigil, the ability preview and the
           clearer board came from players’ notes. Thank you u/HitcherUK,
-          u/SurprisingJack, u/Taek-D, u/Cloudy_Customer, u/megaglacial, u/star75legacy
-          and u/Same_Wave_2593.
+          u/SurprisingJack, u/Taek-D, u/Cloudy_Customer, u/megaglacial, u/star75legacy,
+          u/Same_Wave_2593 and u/saurabh42.
         </p>
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn primary" onClick={props.onClose}>
