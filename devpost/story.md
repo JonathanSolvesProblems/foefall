@@ -28,7 +28,7 @@ Some of them keep coming back. u/HitcherUK has not missed a day since: on 7 Dece
 
 ## Built from player feedback
 
-The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit and in r/Foefall itself, shipped between 30 November and 7 December (the commits are in the public repo):
+The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. These requests, there and on r/Devvit and in r/Foefall itself, shipped between 30 November and 8 December (the commits are in the public repo):
 
 - **u/HitcherUK:** "Hover tips would be a great addition to show enemies attack area, info about the terrain, etc." Point at anything, or tap or hold it on a phone, and the info line says what it is and who strikes that tile, while that monster's strike lights up and the rest dim.
 - **u/SurprisingJack**, who had played every trial: "I wish there was also a progression mode. I just love rogue likes so much." That became the Gauntlet.
@@ -37,6 +37,7 @@ The r/IntoTheBreach post on 29 November reached 2.7K views and 16 comments. Thes
 - **u/megaglacial**, an Into the Breach player, missed that game's punishing edge. The daily stays readable, and the Gauntlet became the hard mode: it shows every strike, but no forecast.
 - **u/SurprisingJack** came back a week later, on a 7-day streak, and was honest: once they had the hang of it, it was "becoming a bit boring ... because it's a puzzle, there is also no choice, and thus, no tactics", and they wondered about "a more endless approach". u/star75legacy had asked for more than one turn on launch day. That became the Vigil the same day.
 - **u/Same_Wave_2593**, another builder, cleared #23 and said the one-move warm-up "makes complete sense without Help", then named two snags: the hero card said "Unwrite" without saying what it does, and the danger hatching hid the rocks under it. Every hero card now says what its ability does on desktop too, the hint says hover or hold, and rocks are drawn above the danger tint.
+- **u/saurabh42** played #24 on a phone: "the warm-up made it click. i hit Strike too early and the '2 still stand' card told me what to fix so i never needed the help screen." Then two snags: the gold button said "Hunt another way" beside "1 of 1 ways found", and the Gauntlet and the Vigil sat far down the win card on a phone. The card now counts the way just won, so it offers Play it again once every way is yours, and the Gauntlet and the Vigil sit right under its buttons.
 
 Each of them is thanked by name in the game's help sheet.
 
@@ -76,7 +77,7 @@ More monsters and heroes so the boards keep changing, and more kinds of night in
 The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 
 - **Delightful UX:** a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses. It fits the post on phone and desktop.
-- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and seven player requests shipped.
+- **Polish:** played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and eight player requests shipped.
 - **Reddit-y:** the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
 - **Daily Content:** a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial. Players come back for it: one is on a 9-day streak, another cleared seven days in a row.
 

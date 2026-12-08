@@ -42,6 +42,9 @@ and Daily Content, and "seven player requests". Numbers are from the lines the a
 ways, 34 chalk marks, 1 builder trial, across #1 to #23, #15 at 17 players; `[players]` 21 redditors cleared a trial
 (20 besides Competitive_Good900), HitcherUK 9 days on the day with a 9-day streak (#15 to #23), SurprisingJack 7 (best
 streak 7), radad 3, Cloudy_Customer 2; 15+ trials cleared: HitcherUK 15, Cloudy_Customer 17, SurprisingJack 19.
+On 8 December the file gained a u/saurabh42 bullet (v0.0.27, the win card fix; their comment is
+`broll/evidence/2026-12-08-saurabh42-feedback.png`), "30 November and 8 December", and "eight player requests". Not yet
+on Devpost: it needs one re-paste of the story before 9:00 PM ET on 8 December.
 
 ## Player quote (for the story, once confirmed)
 
@@ -54,7 +57,7 @@ streak 7), radad 3, Cloudy_Customer 2; 15+ trials cleared: HitcherUK 15, Cloudy_
 ```
 The prize is for "the best daily game that leverages a developer's existing IP or is ported from another platform." Foefall takes Orvandel's world, its four nations, its hero classes, its creatures and the mechanic it is built on (attacks marked before they land) and rebuilds them as a one-turn daily puzzle that lives in a subreddit.
 Delightful UX: a one-move warm-up, a live forecast on every tap, hold to see any monster's strike or preview an ability, free undo, and a nudge after three misses; it fits the post on phone and desktop.
-Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and seven player requests shipped.
+Polish: played end to end on a real phone in the Reddit app, 120 solver-checked days, server-replayed turns, WCAG AA contrast checked, data retention and post-deletion cleanup per the Devvit Rules, and eight player requests shipped.
 Reddit-y: the subreddit hunts every way together, first finders are credited by name, chalk marks put each player's result in the day's thread, nations and streaks become flair, and players build trials for each other.
 Daily Content: a new trial every day, pinned and flaired by difficulty, a weekly moon curve, a daily six-floor Gauntlet run, a nightly Vigil of endless waves, and a Sunday community pick of the best player-built trial. Players come back for it: one is on a 9-day streak, another cleared seven days in a row.
 ```
