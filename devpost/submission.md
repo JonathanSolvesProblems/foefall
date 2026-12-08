@@ -43,8 +43,9 @@ ways, 34 chalk marks, 1 builder trial, across #1 to #23, #15 at 17 players; `[pl
 (20 besides Competitive_Good900), HitcherUK 9 days on the day with a 9-day streak (#15 to #23), SurprisingJack 7 (best
 streak 7), radad 3, Cloudy_Customer 2; 15+ trials cleared: HitcherUK 15, Cloudy_Customer 17, SurprisingJack 19.
 On 8 December the file gained a u/saurabh42 bullet (v0.0.27, the win card fix; their comment is
-`broll/evidence/2026-12-08-saurabh42-feedback.png`), "30 November and 8 December", and "eight player requests". Not yet
-on Devpost: it needs one re-paste of the story before 9:00 PM ET on 8 December.
+`broll/evidence/2026-12-08-saurabh42-feedback.png`), "30 November and 8 December", and "eight player requests". Pasted
+into Devpost at 3:56 PM ET on 8 December (12,900 characters, read back MATCH), saved, and checked logged out:
+validate_page.py PASS, the new text on the public page.
 
 ## Player quote (for the story, once confirmed)
 
